@@ -4,8 +4,23 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>桜非存 · ShiseiOko</title>
-    <meta name="description" content="进入混沌时代 — 桜非存 (@ShiseiOko) 的个人页面。Telegram @RealSakural · X @ShiseiOko" />
-    <meta name="theme-color" content="#f6f1e7" />
+    <meta name="description" content="进入混沌时代 — 桜非存 (@ShiseiOko) 的个人页面。Telegram @RealSakural · X @ShiseiOko · shiseioko@gmail.com" />
+    <meta name="theme-color" id="theme-color" content="#f6f1e7" />
+    <!-- Theme before first paint: saved choice wins, else the system. No flash. -->
+    <script>
+      ;(function () {
+        try {
+          var t = localStorage.getItem('shiseioko-theme')
+          if (t !== 'dark' && t !== 'light')
+            t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+          document.documentElement.dataset.theme = t
+          document.documentElement.style.colorScheme = t
+          if (t === 'dark') document.getElementById('theme-color').content = '#171410'
+        } catch (e) {
+          document.documentElement.dataset.theme = 'light'
+        }
+      })()
+    </script>
     <meta property="og:type" content="profile" />
     <meta property="og:title" content="桜非存 · ShiseiOko" />
     <meta property="og:description" content="进入混沌时代" />
@@ -64,6 +79,73 @@
       }
       ::selection { background: rgb(201 111 138 / 0.35); }
 
+      /* 墨夜 — ink night. Same layout, ink ground, washi-white text, vermilion kept. */
+      :root[data-theme='dark'] {
+        --ground: #171410;
+        --ink: #f0e7d6;
+        --ink-soft: #a79b87;
+        --line: rgb(240 231 214 / 0.16);
+        --shu: #d84a35;
+      }
+      body, .eyebrow, .name, .handle, .tagline, .actions-note, .byline, .byline b,
+      .figure figcaption, footer, .side-vertical, .frame, .avatar, .theme-toggle {
+        transition: color 0.7s var(--ease), background-color 0.7s var(--ease),
+          border-color 0.7s var(--ease), box-shadow 0.7s var(--ease);
+      }
+      .pill {
+        transition: transform 0.25s var(--ease), background-color 0.7s var(--ease),
+          border-color 0.7s var(--ease), color 0.7s var(--ease);
+      }
+      :root[data-theme='dark'] .grain { mix-blend-mode: overlay; opacity: 0.3; }
+      :root[data-theme='dark'] .frame {
+        background: #201b14;
+        box-shadow: 0 24px 60px -32px rgb(0 0 0 / 0.7), 0 2px 6px rgb(0 0 0 / 0.35);
+      }
+      :root[data-theme='dark'] .frame img { background: #2a251c; }
+      :root[data-theme='dark'] .pill {
+        background: rgb(240 231 214 / 0.07);
+        border-color: rgb(240 231 214 / 0.16);
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+      }
+      :root[data-theme='dark'] .pill:hover { background: rgb(240 231 214 / 0.13); }
+
+      /* Day/night toggle: frosted capsule, sun — glass switch — moon. */
+      .theme-toggle {
+        position: fixed; z-index: 40;
+        top: clamp(16px, 3vw, 30px); right: clamp(16px, 3vw, 36px);
+        display: flex; align-items: center; gap: 10px;
+        padding: 8px 14px; border-radius: 999px;
+        border: 1px solid var(--line);
+        background: rgb(255 255 255 / 0.45);
+        backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+        box-shadow: 0 1px 2px rgb(43 38 32 / 0.06);
+      }
+      :root[data-theme='dark'] .theme-toggle {
+        background: rgb(240 231 214 / 0.06);
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+      }
+      .toggle-icon {
+        width: 16px; height: 16px; flex: none; color: var(--ink-soft); opacity: 0.45;
+        transition: opacity 0.5s var(--ease), color 0.5s var(--ease);
+      }
+      :root:not([data-theme='dark']) .icon-sun,
+      :root[data-theme='dark'] .icon-moon { opacity: 1; color: var(--shu); }
+      /* Fallback switch: identical geometry to the glass Switch (md), swapped on idle. */
+      .switch-fallback {
+        position: relative; width: 64px; height: 28px; flex: none;
+        border: 0; border-radius: 999px; padding: 0; cursor: pointer;
+        background: rgb(43 38 32 / 0.14);
+        transition: background-color 0.5s var(--ease);
+      }
+      .switch-fallback .knob {
+        position: absolute; top: 2px; left: 2px; width: 38px; height: 24px; border-radius: 999px;
+        background: #fff; box-shadow: 0 1px 3px rgb(43 38 32 / 0.25);
+        transition: transform 0.5s var(--ease);
+      }
+      .switch-fallback:focus-visible { outline: 2px solid #3291ff; outline-offset: 2px; }
+      :root[data-theme='dark'] .switch-fallback { background: var(--shu); }
+      :root[data-theme='dark'] .switch-fallback .knob { transform: translateX(22px); }
+
       /* Washi ground: warm paper wash + two quiet colour fields for the glass to bend. */
       .ground {
         position: fixed;
@@ -75,6 +157,17 @@
           radial-gradient(1000px 700px at 78% 96%, rgb(214 196 164 / 0.35), transparent 66%),
           linear-gradient(180deg, #f8f3ea 0%, #f5efe1 52%, #f0e7d4 100%);
       }
+      /* Night ground crossfades over the day ground — gradients can't tween. */
+      .ground::after {
+        content: ''; position: absolute; inset: 0; opacity: 0;
+        transition: opacity 0.9s var(--ease);
+        background:
+          radial-gradient(880px 560px at 12% 88%, rgb(201 111 138 / 0.2), transparent 64%),
+          radial-gradient(760px 520px at 92% 6%, rgb(216 74 53 / 0.1), transparent 60%),
+          radial-gradient(1000px 700px at 78% 96%, rgb(233 183 196 / 0.1), transparent 66%),
+          linear-gradient(180deg, #1b1712 0%, #16130e 52%, #100e0a 100%);
+      }
+      :root[data-theme='dark'] .ground::after { opacity: 1; }
       .grain {
         position: fixed;
         inset: 0;
@@ -155,9 +248,16 @@
       .actions-wrap { position: relative; margin-top: 46px; }
       .actions-wash {
         position: absolute; inset: -110px -130px -100px -110px; z-index: -1; pointer-events: none;
+        transition: background 0.9s var(--ease);
         background:
           radial-gradient(420px 240px at 26% 52%, rgb(233 183 196 / 0.5), transparent 62%),
           radial-gradient(380px 220px at 66% 42%, rgb(246 211 220 / 0.55), transparent 64%);
+      }
+      /* On ink the wash deepens to rose so the clear glass still has colour to bend. */
+      :root[data-theme='dark'] .actions-wash {
+        background:
+          radial-gradient(420px 240px at 26% 52%, rgb(201 111 138 / 0.34), transparent 62%),
+          radial-gradient(380px 220px at 66% 42%, rgb(233 183 196 / 0.22), transparent 64%);
       }
       .actions { display: flex; flex-wrap: wrap; gap: 14px; min-height: 48px; }
       /* Fallback pills: identical geometry to GlassButton lg, replaced on idle. */
@@ -261,6 +361,7 @@
         .rise { animation: none; }
         .petal { display: none; }
         html { scroll-behavior: auto; }
+        *, *::before, *::after { transition: none !important; }
       }
 
       @media (max-width: 959px) {
@@ -290,6 +391,16 @@
       <span class="petal" style="left:73%;width:12px;height:12px;animation-duration:18s;animation-delay:-2s"></span>
       <span class="petal" style="left:86%;width:9px;height:9px;animation-duration:23s;animation-delay:-11s;filter:blur(.5px)"></span>
       <span class="petal" style="left:94%;width:14px;height:14px;animation-duration:20s;animation-delay:-7s"></span>
+    </div>
+
+    <div class="theme-toggle">
+      <svg class="toggle-icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      <span id="theme-switch">
+        <button class="switch-fallback" type="button" role="switch" aria-checked="false" aria-label="切换昼夜主题">
+          <span class="knob" aria-hidden="true"></span>
+        </button>
+      </span>
+      <svg class="toggle-icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
     </div>
 
     <main class="stage">
@@ -343,6 +454,10 @@
             <a class="pill" href="https://x.com/shiseioko" target="_blank" rel="noopener noreferrer">
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>
               X
+            </a>
+            <a class="pill" href="mailto:shiseioko@gmail.com">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+              shiseioko@gmail.com
             </a>
           </div>
           <p class="actions-note">t.me/RealSakural&nbsp;&nbsp;·&nbsp;&nbsp;x.com/shiseioko</p>

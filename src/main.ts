@@ -3,6 +3,19 @@
 // pointer intent over the actions) and swap the fallback pills for real
 // refracting glass — same geometry, no layout shift, links work either way.
 import './index.css'
+import { currentTheme, followSystem, toggleTheme } from './theme'
+
+// Fallback switch works from first paint; the glass Switch replaces it on idle.
+const fallback = document.querySelector<HTMLButtonElement>('.switch-fallback')
+if (fallback) {
+  const sync = () => fallback.setAttribute('aria-checked', String(currentTheme() === 'dark'))
+  sync()
+  fallback.addEventListener('click', () => {
+    toggleTheme()
+    sync()
+  })
+}
+followSystem()
 
 let started = false
 function loadGlass() {
@@ -11,9 +24,10 @@ function loadGlass() {
   void import('./glass')
 }
 
-const actions = document.getElementById('glass-actions')
-actions?.addEventListener('pointerover', loadGlass, { once: true })
-actions?.addEventListener('focusin', loadGlass, { once: true })
+for (const host of [document.getElementById('glass-actions'), document.querySelector('.theme-toggle')]) {
+  host?.addEventListener('pointerover', loadGlass, { once: true })
+  host?.addEventListener('focusin', loadGlass, { once: true })
+}
 
 // Only after window load, so the glass chunk never competes with LCP.
 function schedule() {

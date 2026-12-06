@@ -1,5 +1,8 @@
+import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { Switch } from '@/components/liquid-glass/controls/Switch'
+import { applyTheme, currentTheme } from './theme'
 
 const TelegramIcon = (
   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -10,6 +13,12 @@ const TelegramIcon = (
 const XIcon = (
   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
     <path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" />
+  </svg>
+)
+
+const MailIcon = (
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z" />
   </svg>
 )
 
@@ -28,9 +37,40 @@ function Actions() {
           X
         </a>
       </GlassButton>
+      <GlassButton asChild size="lg" icon={MailIcon} iconPosition="start">
+        <a href="mailto:shiseioko@gmail.com">shiseioko@gmail.com</a>
+      </GlassButton>
     </>
   )
 }
 
 const host = document.getElementById('glass-actions')
 if (host) createRoot(host).render(<Actions />)
+
+// Day/night: checked = 墨夜. Vermilion track ties the seal; the glass
+// engine re-themes itself off data-theme on <html>.
+function ThemeToggle() {
+  const [night, setNight] = useState(currentTheme() === 'dark')
+  const ref = useRef<HTMLSpanElement>(null)
+  useEffect(() => {
+    // The kit Switch takes no aria-label prop; name its button directly.
+    ref.current?.querySelector('button')?.setAttribute('aria-label', '切换昼夜主题')
+  }, [])
+  return (
+    <span ref={ref} className="inline-flex">
+      <Switch
+        size="md"
+        label=""
+        color="#c73e2c"
+        checked={night}
+        onChange={(next) => {
+          setNight(next)
+          applyTheme(next ? 'dark' : 'light')
+        }}
+      />
+    </span>
+  )
+}
+
+const switchHost = document.getElementById('theme-switch')
+if (switchHost) createRoot(switchHost).render(<ThemeToggle />)
