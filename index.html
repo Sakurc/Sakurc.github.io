@@ -64,6 +64,23 @@
         --sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', 'Segoe UI', Roboto, sans-serif;
         --mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
         --ease: cubic-bezier(0.23, 1, 0.32, 1);
+        /* Motion language after dinggao.design's free finals: springQuint
+           (smootherstep + restrained overshoot bump, sampled to linear()),
+           exponential-damping ease (k≈12), and a pop spring for small
+           interactive releases. Weight, not bounce. */
+        --spring: linear(0, 0.005 5%, 0.022 10%, 0.052 15%, 0.094 20%, 0.146 25%, 0.206 30%, 0.273 35%, 0.344 40%, 0.42 45%, 0.5 50%, 0.582 55%, 0.665 60%, 0.745 65%, 0.818 70%, 0.882 75%, 0.933 80%, 0.969 85%, 0.99 90%, 0.999 95%, 1);
+        --spring-soft: linear(0, 0.003 5%, 0.016 10%, 0.041 15%, 0.078 20%, 0.127 25%, 0.187 30%, 0.256 35%, 0.333 40%, 0.414 45%, 0.5 50%, 0.587 55%, 0.672 60%, 0.753 65%, 0.827 70%, 0.889 75%, 0.937 80%, 0.971 85%, 0.991 90%, 0.999 95%, 1);
+        --spring-pop: cubic-bezier(0.34, 1.45, 0.64, 1);
+        --damp: cubic-bezier(0.22, 1, 0.36, 1);
+        --tick: rgb(43 38 32 / 0.13);
+        --tick-major: rgb(199 62 44 / 0.34);
+        /* Muse the alpaca: cream wool, washi face, sakura cheeks. */
+        --alpaca-wool: #f0e3cb;
+        --alpaca-face: #faf1e0;
+        --alpaca-muzzle: #f2dec2;
+        --alpaca-ear: #eab2ba;
+        --alpaca-hoof: #c6aa80;
+        --alpaca-line: rgb(43 38 32 / 0.18);
       }
       * { box-sizing: border-box; }
       html { scroll-behavior: smooth; }
@@ -86,9 +103,16 @@
         --ink-soft: #a79b87;
         --line: rgb(240 231 214 / 0.16);
         --shu: #d84a35;
+        /* On ink the wool catches a little moonlight. */
+        --alpaca-wool: #ecdcbc;
+        --alpaca-face: #f8eed8;
+        --alpaca-line: rgb(240 231 214 / 0.28);
+        --tick: rgb(240 231 214 / 0.13);
+        --tick-major: rgb(216 74 53 / 0.4);
       }
       body, .eyebrow, .name, .handle, .tagline, .actions-note, .byline, .byline b,
-      .figure figcaption, footer, .side-vertical, .frame, .avatar, .theme-toggle {
+      .figure figcaption, footer, .side-vertical, .frame, .avatar, .theme-toggle,
+      .chronicle-title, .chronicle-sub, .entry-period, .entry-role, .entry-org {
         transition: color 0.7s var(--ease), background-color 0.7s var(--ease),
           border-color 0.7s var(--ease), box-shadow 0.7s var(--ease);
       }
@@ -105,7 +129,9 @@
       :root[data-theme='dark'] .pill {
         background: rgb(240 231 214 / 0.07);
         border-color: rgb(240 231 214 / 0.16);
-        box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+        box-shadow:
+          inset 1px 0 0 rgb(232 130 130 / 0.16), inset -1px 0 0 rgb(130 165 232 / 0.16),
+          0 1px 2px rgb(0 0 0 / 0.3);
       }
       :root[data-theme='dark'] .pill:hover { background: rgb(240 231 214 / 0.13); }
 
@@ -126,10 +152,10 @@
       }
       .toggle-icon {
         width: 16px; height: 16px; flex: none; color: var(--ink-soft); opacity: 0.45;
-        transition: opacity 0.5s var(--ease), color 0.5s var(--ease);
+        transition: opacity 0.5s var(--ease), color 0.5s var(--ease), transform 0.55s var(--spring-pop);
       }
       :root:not([data-theme='dark']) .icon-sun,
-      :root[data-theme='dark'] .icon-moon { opacity: 1; color: var(--shu); }
+      :root[data-theme='dark'] .icon-moon { opacity: 1; color: var(--shu); transform: scale(1.18); }
       /* Fallback switch: identical geometry to the glass Switch (md), swapped on idle. */
       .switch-fallback {
         position: relative; width: 64px; height: 28px; flex: none;
@@ -140,11 +166,26 @@
       .switch-fallback .knob {
         position: absolute; top: 2px; left: 2px; width: 38px; height: 24px; border-radius: 999px;
         background: #fff; box-shadow: 0 1px 3px rgb(43 38 32 / 0.25);
-        transition: transform 0.5s var(--ease);
+        transition: transform 0.55s var(--spring);
       }
       .switch-fallback:focus-visible { outline: 2px solid #3291ff; outline-offset: 2px; }
       :root[data-theme='dark'] .switch-fallback { background: var(--shu); }
       :root[data-theme='dark'] .switch-fallback .knob { transform: translateX(22px); }
+      /* Fluid-toggle homage: the knob stretches with its own velocity mid-flight
+         (+26% at peak, after dinggao's smootherstep-derivative stretch) and
+         elastically restores on arrival. Armed by JS on click only. */
+      .switch-fallback.flipping[aria-checked='true'] .knob { animation: knob-stretch-r 0.55s var(--damp); }
+      .switch-fallback.flipping[aria-checked='false'] .knob { animation: knob-stretch-l 0.55s var(--damp); }
+      @keyframes knob-stretch-r {
+        0% { transform: translateX(0) scaleX(1); }
+        45% { transform: translateX(11px) scaleX(1.26); }
+        100% { transform: translateX(22px) scaleX(1); }
+      }
+      @keyframes knob-stretch-l {
+        0% { transform: translateX(22px) scaleX(1); }
+        45% { transform: translateX(11px) scaleX(1.26); }
+        100% { transform: translateX(0) scaleX(1); }
+      }
 
       /* Washi ground: warm paper wash + two quiet colour fields for the glass to bend. */
       .ground {
@@ -189,12 +230,15 @@
         animation: fall linear infinite;
         will-change: transform, opacity;
       }
+      /* Petal physics: sway against the fall, flutter (scaleX) as it turns. */
       @keyframes fall {
-        0% { transform: translate3d(0, -4vh, 0) rotate(0deg); opacity: 0; }
+        0% { transform: translate3d(0, -4vh, 0) rotate(0deg) scaleX(1); opacity: 0; }
         8% { opacity: 0.55; }
-        50% { transform: translate3d(4vw, 52vh, 0) rotate(190deg); }
+        25% { transform: translate3d(3.2vw, 24vh, 0) rotate(96deg) scaleX(0.62); }
+        50% { transform: translate3d(-0.6vw, 52vh, 0) rotate(188deg) scaleX(1); }
+        75% { transform: translate3d(2.4vw, 80vh, 0) rotate(274deg) scaleX(0.66); }
         92% { opacity: 0.4; }
-        100% { transform: translate3d(-2vw, 108vh, 0) rotate(360deg); opacity: 0; }
+        100% { transform: translate3d(-1.6vw, 108vh, 0) rotate(360deg) scaleX(1); opacity: 0; }
       }
 
       .stage {
@@ -260,7 +304,9 @@
           radial-gradient(380px 220px at 66% 42%, rgb(233 183 196 / 0.22), transparent 64%);
       }
       .actions { display: flex; flex-wrap: wrap; gap: 14px; min-height: 48px; }
-      /* Fallback pills: identical geometry to GlassButton lg, replaced on idle. */
+      /* Fallback pills: identical geometry to GlassButton lg, replaced on idle.
+         Weighted press: fast sink, springy release; a whisper of chromatic
+         fringe on the rim (dispersion 1.12/1.00/0.88, after the dock finals). */
       .pill {
         display: inline-flex; align-items: center; justify-content: center; gap: 8px;
         height: 48px; padding: 0 24px; border-radius: 999px;
@@ -268,11 +314,20 @@
         background: rgb(255 255 255 / 0.55);
         backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
         color: var(--ink); font-size: 15px; font-weight: 600; text-decoration: none;
-        box-shadow: 0 1px 2px rgb(43 38 32 / 0.06);
-        transition: transform 0.25s var(--ease), background 0.25s var(--ease);
+        box-shadow:
+          inset 1px 0 0 rgb(232 130 130 / 0.2), inset -1px 0 0 rgb(130 165 232 / 0.2),
+          0 1px 2px rgb(43 38 32 / 0.06);
+        transition: transform 0.5s var(--spring-pop), background-color 0.7s var(--ease),
+          border-color 0.7s var(--ease), color 0.7s var(--ease), box-shadow 0.5s var(--damp);
       }
-      .pill:hover { background: rgb(255 255 255 / 0.75); }
-      .pill:active { transform: scale(0.97); }
+      .pill:hover {
+        background: rgb(255 255 255 / 0.75);
+        transform: translateY(-1.5px);
+        box-shadow:
+          inset 1px 0 0 rgb(232 130 130 / 0.26), inset -1px 0 0 rgb(130 165 232 / 0.26),
+          0 10px 22px -12px rgb(43 38 32 / 0.35);
+      }
+      .pill:active { transform: translateY(0) scale(0.96); transition-duration: 0.12s; }
       .pill svg { width: 18px; height: 18px; flex: none; }
       .actions-note {
         margin: 16px 0 0;
@@ -343,23 +398,196 @@
         font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; color: var(--ink-soft);
       }
 
+      /* Muse the alpaca, peeking over the scroll frame. Inline SVG + CSS only:
+         breathing, blinking, ear twitches, an occasional head tilt; click for
+         a happy jump and a burst of sakura. Transform/opacity only, no CLS. */
+      .alpaca {
+        position: absolute; z-index: 3; left: 14px; top: -60px; width: 112px;
+        padding: 0; border: 0; background: none; cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        transform-origin: 50% 94%;
+        animation: alpaca-breathe 3.8s ease-in-out infinite;
+        transition: scale 0.5s var(--spring-pop), filter 0.7s var(--ease);
+        filter: drop-shadow(0 10px 14px rgb(43 38 32 / 0.18));
+      }
+      .alpaca:hover { scale: 1.05; }
+      .alpaca:focus-visible { outline: 2px solid #3291ff; outline-offset: 4px; border-radius: 28px; }
+      :root[data-theme='dark'] .alpaca {
+        filter: drop-shadow(0 0 16px rgb(233 183 196 / 0.38)) drop-shadow(0 10px 14px rgb(0 0 0 / 0.45));
+      }
+      .alpaca svg { display: block; width: 100%; height: auto; overflow: visible; }
+      .alpaca .wool { fill: var(--alpaca-wool); stroke: var(--alpaca-line); stroke-width: 1.4; }
+      .alpaca .face { fill: var(--alpaca-face); }
+      .alpaca .muzzle { fill: var(--alpaca-muzzle); }
+      .alpaca .ear-inner { fill: var(--alpaca-ear); }
+      .alpaca .hoof { fill: var(--alpaca-hoof); }
+      .alpaca .scarf { fill: var(--shu); }
+      .alpaca .wool, .alpaca .face, .alpaca .muzzle, .alpaca .scarf { transition: fill 0.7s var(--ease); }
+      .alpaca .cheek { fill: var(--sakura); opacity: 0.5; transition: opacity 0.4s var(--ease); }
+      .alpaca:hover .cheek, .alpaca.happy .cheek { opacity: 0.9; }
+      .alpaca-head {
+        transform-box: fill-box; transform-origin: 50% 80%;
+        animation: alpaca-tilt 11s ease-in-out infinite;
+        transition: rotate 0.55s var(--spring-pop);
+      }
+      .alpaca:hover .alpaca-head { rotate: -5deg; }
+      .alpaca .ear { transform-box: fill-box; transition: rotate 0.45s var(--spring-pop); }
+      .alpaca .ear-l { transform-origin: 80% 94%; animation: ear-twitch-l 7.3s ease-in-out infinite; }
+      .alpaca .ear-r { transform-origin: 20% 94%; animation: ear-twitch-r 9.1s ease-in-out infinite; }
+      .alpaca:hover .ear-l { rotate: -7deg; }
+      .alpaca:hover .ear-r { rotate: 7deg; }
+      .alpaca .eye {
+        transform-box: fill-box; transform-origin: center;
+        animation: alpaca-blink 4.8s ease-in-out infinite;
+        transition: opacity 0.15s var(--ease);
+      }
+      .alpaca .eye-happy, .alpaca .mouth-happy { opacity: 0; transition: opacity 0.15s var(--ease); }
+      .alpaca .mouth { transition: opacity 0.15s var(--ease); }
+      .alpaca.happy { animation: alpaca-jump 0.9s cubic-bezier(0.3, 0.7, 0.4, 1); }
+      .alpaca.happy .eye, .alpaca.happy .mouth { opacity: 0; }
+      .alpaca.happy .eye-happy, .alpaca.happy .mouth-happy { opacity: 1; }
+      .burst { position: absolute; inset: 0; pointer-events: none; }
+      .burst-petal {
+        position: absolute; left: 50%; top: 24%; width: 11px; height: 11px;
+        border-radius: 90% 4px 90% 4px;
+        background: radial-gradient(circle at 30% 30%, #f6d3dc, #e9b7c4 70%);
+        opacity: 0; animation: burst-fly 0.95s var(--ease) forwards;
+      }
+      @keyframes alpaca-breathe {
+        0%, 100% { transform: translateY(0) scale(1); }
+        50% { transform: translateY(-3px) scale(1.012); }
+      }
+      @keyframes alpaca-jump {
+        0% { transform: translateY(0) scale(1, 1); }
+        25% { transform: translateY(2px) scale(1.06, 0.92); }
+        55% { transform: translateY(-18px) scale(0.97, 1.05) rotate(-3deg); }
+        78% { transform: translateY(0) scale(1.04, 0.95); }
+        100% { transform: translateY(0) scale(1, 1); }
+      }
+      @keyframes alpaca-tilt {
+        0%, 62%, 100% { transform: rotate(0deg); }
+        70% { transform: rotate(-4.5deg); }
+        82% { transform: rotate(3.5deg); }
+        92% { transform: rotate(0deg); }
+      }
+      @keyframes ear-twitch-l {
+        0%, 88%, 100% { transform: rotate(0deg); }
+        91% { transform: rotate(-10deg); }
+        94% { transform: rotate(4deg); }
+        97% { transform: rotate(0deg); }
+      }
+      @keyframes ear-twitch-r {
+        0%, 76%, 100% { transform: rotate(0deg); }
+        79% { transform: rotate(10deg); }
+        82% { transform: rotate(-4deg); }
+        85% { transform: rotate(0deg); }
+      }
+      @keyframes alpaca-blink {
+        0%, 92%, 100% { transform: scaleY(1); }
+        95% { transform: scaleY(0.08); }
+      }
+      @keyframes burst-fly {
+        0% { opacity: 0; transform: translate(-50%, -50%) rotate(0deg) scale(0.6); }
+        18% { opacity: 0.95; }
+        100% {
+          opacity: 0;
+          transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--rot)) scale(1);
+        }
+      }
+
+      /* 年表 — the chronicle. A hairline rail, vermilion points, generous ma. */
+      .chronicle {
+        position: relative; z-index: 2;
+        max-width: 1280px; margin: 0 auto;
+        padding: clamp(64px, 9vw, 112px) clamp(28px, 5vw, 72px) clamp(32px, 5vw, 56px);
+      }
+      .chronicle-inner { max-width: 700px; margin: 0 auto; }
+      .chronicle-head { margin-bottom: clamp(36px, 5vw, 54px); }
+      .chronicle-title {
+        margin: 0; font-family: var(--mincho); font-weight: 500;
+        font-size: clamp(42px, 5.4vw, 58px); line-height: 1.1; letter-spacing: 0.14em;
+      }
+      .chronicle-sub { margin: 16px 0 0; font-size: 13px; letter-spacing: 0.34em; color: var(--ink-soft); }
+      .timeline { position: relative; list-style: none; margin: 0; padding: 0; }
+      .timeline::before {
+        content: ''; position: absolute; left: 13px; top: 16px; bottom: 16px; width: 1px;
+        background: linear-gradient(180deg, transparent, var(--line) 7%, var(--line) 93%, transparent);
+      }
+      /* Instrument ticks along the rail: minor every 28px, and every fifth
+         longer and vermilion — the damped dial's 逢5加长加亮, in washi ink. */
+      .timeline::after {
+        content: ''; position: absolute; left: 13px; top: 16px; bottom: 16px; width: 9px;
+        background:
+          repeating-linear-gradient(180deg, var(--tick-major) 0 1px, transparent 1px 140px) 0 0 / 9px 140px repeat-y,
+          repeating-linear-gradient(180deg, var(--tick) 0 1px, transparent 1px 28px) 0 0 / 5px 28px repeat-y;
+      }
+      .entry { position: relative; padding: 26px 0 26px 58px; }
+      .entry-dot {
+        position: absolute; left: 0; top: 33px; width: 27px; height: 27px;
+        display: grid; place-items: center;
+      }
+      .entry-dot::before {
+        content: ''; width: 9px; height: 9px; border-radius: 50%;
+        border: 1.5px solid var(--shu); background: var(--ground);
+        transition: background-color 0.7s var(--ease), border-color 0.7s var(--ease);
+      }
+      .entry--muse .entry-dot {
+        top: 24px; border: 1px solid var(--shu); border-radius: 50%;
+        background: radial-gradient(circle at 50% 32%, rgb(233 183 196 / 0.5), transparent 72%), var(--ground);
+        transition: background-color 0.7s var(--ease);
+      }
+      .entry--muse .entry-dot::before { content: none; }
+      .entry--muse .entry-dot svg { width: 23px; height: 23px; display: block; }
+      .mini-wool { fill: var(--alpaca-wool); }
+      .mini-face { fill: var(--alpaca-face); }
+      .entry-period {
+        margin: 0; font-family: var(--mincho); font-size: 13.5px;
+        letter-spacing: 0.1em; color: var(--ink-soft);
+      }
+      .entry-line { margin: 9px 0 0; display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; }
+      .entry-role {
+        margin: 0; font-family: var(--mincho); font-weight: 500;
+        font-size: clamp(21px, 2.6vw, 25px); letter-spacing: 0.04em;
+      }
+      .entry-org { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.16em; color: var(--ink-soft); }
+      .entry--muse .entry-org { color: var(--shu); }
+      /* Scroll reveal, armed by JS only — no-JS and reduced-motion stay visible.
+         Entries settle with spring weight; the rail point pops like a detent. */
+      .chronicle.reveal .chronicle-head, .chronicle.reveal .entry {
+        opacity: 0; transform: translateY(24px);
+        transition: opacity 0.8s var(--damp), transform 0.95s var(--spring-soft);
+      }
+      .chronicle.reveal .entry-dot {
+        transform: scale(0.4);
+        transition: transform 0.7s var(--spring-pop);
+      }
+      .chronicle.reveal .entry:nth-child(2), .chronicle.reveal .entry:nth-child(2) .entry-dot { transition-delay: 0.07s; }
+      .chronicle.reveal .entry:nth-child(3), .chronicle.reveal .entry:nth-child(3) .entry-dot { transition-delay: 0.14s; }
+      .chronicle.reveal .entry:nth-child(4), .chronicle.reveal .entry:nth-child(4) .entry-dot { transition-delay: 0.21s; }
+      .chronicle.reveal .entry:nth-child(5), .chronicle.reveal .entry:nth-child(5) .entry-dot { transition-delay: 0.28s; }
+      .chronicle.reveal .in { opacity: 1; transform: none; }
+      .chronicle.reveal .in .entry-dot { transform: scale(1); }
+
       /* Calm entrance: blur + rise, staggered (taste archive).
          The portrait is the LCP element: it never starts invisible. */
-      .rise { animation: rise-in 1s cubic-bezier(0.25, 0.1, 0.25, 1) both; }
+      .rise { animation: rise-in 1.05s var(--spring-soft) both; }
       .rise-1 { animation-delay: 0.08s; } .rise-2 { animation-delay: 0.16s; }
       .rise-3 { animation-delay: 0.26s; } .rise-4 { animation-delay: 0.38s; }
-      .figure.rise, .name.rise { animation: figure-in 0.9s cubic-bezier(0.25, 0.1, 0.25, 1) both; }
+      .figure.rise, .name.rise { animation: figure-in 0.95s var(--spring-soft) both; }
       @keyframes rise-in {
-        from { opacity: 0; filter: blur(10px); transform: translateY(26px); }
+        from { opacity: 0; filter: blur(10px); transform: translateY(30px); }
         to { opacity: 1; filter: blur(0); transform: translateY(0); }
       }
       @keyframes figure-in {
-        from { opacity: 0.35; transform: translateY(18px); }
+        from { opacity: 0.35; transform: translateY(20px); }
         to { opacity: 1; transform: translateY(0); }
       }
       @media (prefers-reduced-motion: reduce) {
         .rise { animation: none; }
         .petal { display: none; }
+        .alpaca, .alpaca-head, .alpaca .ear, .alpaca .eye, .switch-fallback .knob { animation: none !important; }
+        .chronicle.reveal .chronicle-head, .chronicle.reveal .entry { opacity: 1; transform: none; }
+        .chronicle.reveal .entry-dot { transform: none; }
         html { scroll-behavior: auto; }
         *, *::before, *::after { transition: none !important; }
       }
@@ -374,6 +602,8 @@
         }
         .figure { justify-self: center; width: min(400px, 82vw); }
         .avatar { left: -14px; bottom: 26px; width: 92px; height: 92px; }
+        .alpaca { width: 86px; top: -40px; left: 8px; }
+        .entry { padding-left: 50px; }
         .side-vertical { display: none; }
         .name { font-size: clamp(68px, 19vw, 96px); }
         .actions-wrap { margin-top: 8px; }
@@ -440,6 +670,63 @@
           <source type="image/webp" srcset="img/avatar-224.webp 224w, img/avatar-336.webp 336w" sizes="112px" />
           <img class="avatar" src="img/avatar-224.webp" width="112" height="112" alt="樱花猫耳头像" decoding="async" />
         </picture>
+        <button class="alpaca" id="alpaca" type="button" aria-label="Muse 羊驼，点一下试试">
+          <svg viewBox="0 0 120 140" aria-hidden="true">
+            <defs>
+              <path id="sakura-petal" d="M0,0 Q3.2,-5.5 0,-10 Q-3.2,-5.5 0,0" />
+            </defs>
+            <!-- body wool, hooves gripping the frame's top edge -->
+            <path class="wool" d="M60.0,76.0 A11.6,11.6 0 0 1 75.0,80.0 A11.6,11.6 0 0 1 86.0,91.0 A11.6,11.6 0 0 1 90.0,106.0 A11.6,11.6 0 0 1 86.0,121.0 A11.6,11.6 0 0 1 75.0,132.0 A11.6,11.6 0 0 1 60.0,136.0 A11.6,11.6 0 0 1 45.0,132.0 A11.6,11.6 0 0 1 34.0,121.0 A11.6,11.6 0 0 1 30.0,106.0 A11.6,11.6 0 0 1 34.0,91.0 A11.6,11.6 0 0 1 45.0,80.0 A11.6,11.6 0 0 1 60.0,76.0 Z" />
+            <path class="scarf" d="M37,87 Q60,98 83,87 L83,96 Q60,107 37,96 Z" />
+            <path class="scarf" d="M73,95 q11,3 10,17 l-10,3 q-3,-11 0,-20 Z" opacity="0.88" />
+            <g class="alpaca-head">
+              <g class="ear ear-l">
+                <path class="wool" d="M37,38 Q24,13 34,3 Q47,9 48,31 Q42,40 37,38 Z" />
+                <path class="ear-inner" d="M37,32 Q31,16 35,10 Q42,15 42,29 Q39,34 37,32 Z" />
+              </g>
+              <g class="ear ear-r">
+                <path class="wool" d="M83,38 Q96,13 86,3 Q73,9 72,31 Q78,40 83,38 Z" />
+                <path class="ear-inner" d="M83,32 Q89,16 85,10 Q78,15 78,29 Q81,34 83,32 Z" />
+              </g>
+              <path class="wool" d="M60.0,19.0 A12.0,12.0 0 0 1 75.2,22.3 A11.8,11.8 0 0 1 87.4,31.4 A11.5,11.5 0 0 1 94.1,44.7 A11.4,11.4 0 0 1 94.1,59.3 A11.5,11.5 0 0 1 87.4,72.6 A11.8,11.8 0 0 1 75.2,81.7 A12.0,12.0 0 0 1 60.0,85.0 A12.0,12.0 0 0 1 44.8,81.7 A11.8,11.8 0 0 1 32.6,72.6 A11.5,11.5 0 0 1 25.9,59.3 A11.4,11.4 0 0 1 25.9,44.7 A11.5,11.5 0 0 1 32.6,31.4 A11.8,11.8 0 0 1 44.8,22.3 A12.0,12.0 0 0 1 60.0,19.0 Z" />
+              <ellipse class="face" cx="60" cy="60" rx="20" ry="18" />
+              <circle class="wool" cx="44" cy="45" r="7" stroke="none" />
+              <circle class="wool" cx="54" cy="41" r="8" stroke="none" />
+              <circle class="wool" cx="66" cy="41" r="8" stroke="none" />
+              <circle class="wool" cx="76" cy="45" r="7" stroke="none" />
+              <ellipse class="cheek" cx="41" cy="66" rx="5.5" ry="3.2" />
+              <ellipse class="cheek" cx="79" cy="66" rx="5.5" ry="3.2" />
+              <g class="eye">
+                <circle cx="50" cy="59" r="2.7" fill="#2b2620" />
+                <circle cx="51" cy="58" r="0.9" fill="#fff" />
+              </g>
+              <g class="eye">
+                <circle cx="70" cy="59" r="2.7" fill="#2b2620" />
+                <circle cx="71" cy="58" r="0.9" fill="#fff" />
+              </g>
+              <path class="eye-happy" d="M45,60 Q50,54 55,60" fill="none" stroke="#2b2620" stroke-width="2.2" stroke-linecap="round" />
+              <path class="eye-happy" d="M65,60 Q70,54 75,60" fill="none" stroke="#2b2620" stroke-width="2.2" stroke-linecap="round" />
+              <ellipse class="muzzle" cx="60" cy="69" rx="9.5" ry="6.5" />
+              <circle cx="57" cy="67.3" r="1" fill="#756a5c" />
+              <circle cx="63" cy="67.3" r="1" fill="#756a5c" />
+              <path class="mouth" d="M60,70 q0,3 -3.5,3.6 M60,70 q0,3 3.5,3.6" fill="none" stroke="#756a5c" stroke-width="1.6" stroke-linecap="round" />
+              <path class="mouth-happy" d="M54.5,70 Q60,77.5 65.5,70 Q60,73 54.5,70 Z" fill="#b85c4a" />
+              <!-- sakura worn by the right ear -->
+              <g transform="translate(89,29)">
+                <use href="#sakura-petal" fill="#f0c3d0" stroke="rgb(201 111 138 / 0.4)" stroke-width="0.6" />
+                <use href="#sakura-petal" transform="rotate(72)" fill="#f0c3d0" stroke="rgb(201 111 138 / 0.4)" stroke-width="0.6" />
+                <use href="#sakura-petal" transform="rotate(144)" fill="#f0c3d0" stroke="rgb(201 111 138 / 0.4)" stroke-width="0.6" />
+                <use href="#sakura-petal" transform="rotate(216)" fill="#f0c3d0" stroke="rgb(201 111 138 / 0.4)" stroke-width="0.6" />
+                <use href="#sakura-petal" transform="rotate(288)" fill="#f0c3d0" stroke="rgb(201 111 138 / 0.4)" stroke-width="0.6" />
+                <circle r="1.8" fill="#c73e2c" />
+              </g>
+            </g>
+            <rect class="hoof" x="25" y="124" width="17" height="11" rx="5.5" />
+            <rect class="hoof" x="78" y="124" width="17" height="11" rx="5.5" />
+            <path d="M33.5,126 v7 M86.5,126 v7" stroke="rgb(43 38 32 / 0.25)" stroke-width="1.4" stroke-linecap="round" />
+          </svg>
+          <span class="burst" aria-hidden="true"></span>
+        </button>
         <figcaption>SHISEIOKO — 桜非存</figcaption>
       </figure>
 
@@ -465,6 +752,69 @@
         <p class="byline">署名&nbsp;&nbsp;<b>逝桜子</b></p>
       </section>
     </main>
+
+    <section class="chronicle" aria-label="光辉的使用经历">
+      <div class="chronicle-inner">
+        <header class="chronicle-head">
+          <p class="eyebrow">CHRONICLE</p>
+          <h2 class="chronicle-title">年表</h2>
+          <p class="chronicle-sub">光辉的使用经历</p>
+        </header>
+        <ol class="timeline">
+          <li class="entry entry--muse">
+            <span class="entry-dot" aria-hidden="true">
+              <svg viewBox="18 10 84 84">
+                <path class="mini-wool" d="M60.0,19.0 A12.0,12.0 0 0 1 75.2,22.3 A11.8,11.8 0 0 1 87.4,31.4 A11.5,11.5 0 0 1 94.1,44.7 A11.4,11.4 0 0 1 94.1,59.3 A11.5,11.5 0 0 1 87.4,72.6 A11.8,11.8 0 0 1 75.2,81.7 A12.0,12.0 0 0 1 60.0,85.0 A12.0,12.0 0 0 1 44.8,81.7 A11.8,11.8 0 0 1 32.6,72.6 A11.5,11.5 0 0 1 25.9,59.3 A11.4,11.4 0 0 1 25.9,44.7 A11.5,11.5 0 0 1 32.6,31.4 A11.8,11.8 0 0 1 44.8,22.3 A12.0,12.0 0 0 1 60.0,19.0 Z" />
+                <ellipse class="mini-face" cx="60" cy="60" rx="20" ry="18" />
+                <circle class="mini-wool" cx="48" cy="44" r="7.5" />
+                <circle class="mini-wool" cx="60" cy="41" r="8.5" />
+                <circle class="mini-wool" cx="72" cy="44" r="7.5" />
+                <circle cx="50" cy="59" r="3" fill="#2b2620" />
+                <circle cx="70" cy="59" r="3" fill="#2b2620" />
+                <ellipse cx="60" cy="69" rx="9.5" ry="6.5" fill="#f2dec2" />
+              </svg>
+            </span>
+            <p class="entry-period">2026年11月 - 至今 · 1个月</p>
+            <div class="entry-line">
+              <h3 class="entry-role">User</h3>
+              <p class="entry-org">Muse</p>
+            </div>
+          </li>
+          <li class="entry">
+            <span class="entry-dot" aria-hidden="true"></span>
+            <p class="entry-period">2024年4月 - 至今 · 2年8个月</p>
+            <div class="entry-line">
+              <h3 class="entry-role">Being banned</h3>
+              <p class="entry-org">Anthropic</p>
+            </div>
+          </li>
+          <li class="entry">
+            <span class="entry-dot" aria-hidden="true"></span>
+            <p class="entry-period">2024年2月 - 至今 · 2年10个月</p>
+            <div class="entry-line">
+              <h3 class="entry-role">Subscriber</h3>
+              <p class="entry-org">Google Gemini</p>
+            </div>
+          </li>
+          <li class="entry">
+            <span class="entry-dot" aria-hidden="true"></span>
+            <p class="entry-period">2023年1月 - 至今 · 3年11个月</p>
+            <div class="entry-line">
+              <h3 class="entry-role">Subscriber</h3>
+              <p class="entry-org">ChatGPT</p>
+            </div>
+          </li>
+          <li class="entry">
+            <span class="entry-dot" aria-hidden="true"></span>
+            <p class="entry-period">2023年1月 - 至今 · 3年11个月</p>
+            <div class="entry-line">
+              <h3 class="entry-role">User</h3>
+              <p class="entry-org">X</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
 
     <div class="side-vertical" aria-hidden="true">進入混沌時代</div>
 
