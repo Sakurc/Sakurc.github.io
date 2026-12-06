@@ -1,0 +1,5 @@
+@import 'tailwindcss';
+
+/* `dark:` follows <html data-theme="dark">, same convention as liquid-glass.
+   This page is light (washi ground), so dark variants stay dormant. */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
