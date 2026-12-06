@@ -53,6 +53,28 @@
         font-weight: 500;
         font-display: swap;
       }
+      /* Cormorant Garamond (OFL) subset to the chronicle's Latin glyphs —
+         the elegant Garamond voice for roles, orgs and dates. Below the
+         fold, so no preload: it never competes with the LCP portrait. */
+      @font-face {
+        font-family: 'Cormorant Garamond Sub';
+        src: url('fonts/cormorant-Medium.woff2') format('woff2');
+        font-weight: 500;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: 'Cormorant Garamond Sub';
+        src: url('fonts/cormorant-SemiBold.woff2') format('woff2');
+        font-weight: 600;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: 'Cormorant Garamond Sub';
+        src: url('fonts/cormorant-MediumItalic.woff2') format('woff2');
+        font-weight: 500;
+        font-style: italic;
+        font-display: swap;
+      }
       :root {
         --ground: #f6f1e7;
         --ink: #2b2620;
@@ -61,6 +83,7 @@
         --shu: #c73e2c;
         --sakura: #e9b7c4;
         --mincho: 'Shippori Mincho Sub', 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', 'Songti SC', serif;
+        --garamond: 'Cormorant Garamond Sub', 'EB Garamond', Garamond, 'Times New Roman', serif;
         --sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', 'Segoe UI', Roboto, sans-serif;
         --mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
         --ease: cubic-bezier(0.23, 1, 0.32, 1);
@@ -507,7 +530,15 @@
         margin: 0; font-family: var(--mincho); font-weight: 500;
         font-size: clamp(42px, 5.4vw, 58px); line-height: 1.1; letter-spacing: 0.14em;
       }
-      .chronicle-sub { margin: 16px 0 0; font-size: 13px; letter-spacing: 0.34em; color: var(--ink-soft); }
+      .chronicle-head .eyebrow {
+        font-family: var(--garamond); font-weight: 600; font-size: 15px;
+        letter-spacing: 0.38em; font-feature-settings: 'smcp';
+      }
+      .chronicle-sub {
+        margin: 16px 0 0;
+        font-family: 'Shippori Mincho Sub', 'Songti SC', 'STSong', 'Noto Serif SC', serif;
+        font-size: 13.5px; letter-spacing: 0.42em; color: var(--ink-soft);
+      }
       .timeline { position: relative; list-style: none; margin: 0; padding: 0; }
       .timeline::before {
         content: ''; position: absolute; left: 13px; top: 16px; bottom: 16px; width: 1px;
@@ -540,16 +571,25 @@
       .entry--muse .entry-dot svg { width: 23px; height: 23px; display: block; }
       .mini-wool { fill: var(--alpaca-wool); }
       .mini-face { fill: var(--alpaca-face); }
+      /* Chronicle Latin voice: Cormorant Garamond — Medium role titles,
+         italic org names, lining figures for the dates, with
+         Mincho carrying the CJK. Cormorant's x-height is small, so sizes
+         run larger than the Mincho they replace. */
       .entry-period {
-        margin: 0; font-family: var(--mincho); font-size: 13.5px;
-        letter-spacing: 0.1em; color: var(--ink-soft);
+        margin: 0; font-family: 'Cormorant Garamond Sub', var(--mincho);
+        font-weight: 500; font-size: 17px; line-height: 1.35;
+        letter-spacing: 0.06em; font-feature-settings: 'lnum';
+        color: var(--ink-soft);
       }
-      .entry-line { margin: 9px 0 0; display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; }
+      .entry-line { margin: 5px 0 0; display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
       .entry-role {
-        margin: 0; font-family: var(--mincho); font-weight: 500;
-        font-size: clamp(21px, 2.6vw, 25px); letter-spacing: 0.04em;
+        margin: 0; font-family: var(--garamond); font-weight: 500;
+        font-size: clamp(29px, 3.2vw, 34px); line-height: 1.12; letter-spacing: 0.01em;
       }
-      .entry-org { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.16em; color: var(--ink-soft); }
+      .entry-org {
+        margin: 0; font-family: var(--garamond); font-style: italic; font-weight: 500;
+        font-size: clamp(19px, 2.2vw, 21px); letter-spacing: 0.01em; color: var(--ink-soft);
+      }
       .entry--muse .entry-org { color: var(--shu); }
       /* Scroll reveal, armed by JS only — no-JS and reduced-motion stay visible.
          Entries settle with spring weight; the rail point pops like a detent. */

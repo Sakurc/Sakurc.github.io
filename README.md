@@ -5,6 +5,8 @@ with liquid-glass controls (bilalgursen/liquid-glass), static-first for extreme 
 
 - Static HTML shell + inline critical CSS paints first; React + glass engine lazy-load on idle.
 - Portrait/avatar: AVIF/WebP, responsive sizes. Mincho font: subset woff2 (~9 KB).
+  Chronicle Latin: Cormorant Garamond subset woff2 (Medium/SemiBold/Italic,
+  ~11–17 KB, `scripts/fonts-cormorant.py`), not preloaded (below the fold).
 - Muse the alpaca (inline SVG + CSS): breathing, blinking, ear twitches, head tilts;
   click for a happy jump + sakura burst. 年表 chronicle with instrument ticks
   (every fifth longer + vermilion).
