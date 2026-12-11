@@ -1,5 +1,5 @@
 // Generated at build time by scripts/inline-css.mjs. Do not edit.
-const CACHE = "shiseioko-6e07a347697a"
+const CACHE = "shiseioko-b61b1312d52e"
 const PRECACHE = ["./","assets/glass-CA-YORlY.css","assets/glass-TOMOi9KG.js","assets/index-CScX6OR8.js","assets/runtime-DWyuu5vo.js","assets/shared-Do0izRBh.js","deferred.css","fonts/cormorant-Medium.woff2","fonts/cormorant-MediumItalic.woff2","fonts/shippori-Medium.woff2","img/avatar-184.avif","img/avatar-184.webp","img/avatar-224.avif","img/avatar-224.webp","img/avatar-336.avif","img/avatar-336.webp","img/portrait-320.avif","img/portrait-320.webp","img/portrait-480.avif","img/portrait-480.webp","img/portrait-562.avif","img/portrait-562.webp","index.html"]
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()))
