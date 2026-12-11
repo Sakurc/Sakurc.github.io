@@ -37,7 +37,7 @@
       as="image"
       type="image/avif"
       imagesrcset="img/portrait-320.avif 320w, img/portrait-480.avif 480w, img/portrait-562.avif 562w"
-      imagesizes="(max-width: 959px) 76vw, 480px"
+      imagesizes="(max-width: 600px) 72vw, (max-width: 959px) min(370px, 78vw), 420px"
       fetchpriority="high"
     />
     <!-- Critical CSS: the whole first paint. No external stylesheet blocks it. -->
@@ -181,21 +181,29 @@
       }
       :root:not([data-theme='dark']) .icon-sun,
       :root[data-theme='dark'] .icon-moon { opacity: 1; color: var(--shu); transform: scale(1.18); }
-      /* Fallback switch: identical geometry to the glass Switch (md), swapped on idle. */
-      .switch-fallback {
+      #theme-switch { display: inline-flex; }
+      /* The CSS track also backs the canvas switch until it has drawn a frame. */
+      #theme-switch button {
         position: relative; width: 64px; height: 28px; flex: none;
         border: 0; border-radius: 999px; padding: 0; cursor: pointer;
+      }
+      #theme-switch button::after {
+        content: ''; position: absolute; inset: -8px 0; border-radius: inherit;
+      }
+      #theme-switch button:not(:has(canvas[data-glass-painted])) {
         background: rgb(43 38 32 / 0.14);
         transition: background-color 0.5s var(--ease);
       }
-      .switch-fallback .knob {
+      #theme-switch .knob {
         position: absolute; top: 2px; left: 2px; width: 38px; height: 24px; border-radius: 999px;
         background: #fff; box-shadow: 0 1px 3px rgb(43 38 32 / 0.25);
-        transition: transform 0.55s var(--spring);
+        transition: transform 0.55s var(--spring); pointer-events: none;
       }
-      .switch-fallback:focus-visible { outline: 2px solid #3291ff; outline-offset: 2px; }
-      :root[data-theme='dark'] .switch-fallback { background: var(--shu); }
-      :root[data-theme='dark'] .switch-fallback .knob { transform: translateX(22px); }
+      #theme-switch button:has(canvas[data-glass-painted]) .knob,
+      #theme-switch canvas:not([data-glass-painted]) { visibility: hidden; }
+      #theme-switch button:focus-visible, .pill:focus-visible { outline: 2px solid #3291ff; outline-offset: 3px; }
+      [data-theme='dark'] #theme-switch button:not(:has(canvas[data-glass-painted])) { background: var(--shu); }
+      [data-theme='dark'] #theme-switch .knob { transform: translateX(22px); }
       /* Fluid-toggle homage: the knob stretches with its own velocity mid-flight
          (+26% at peak, after dinggao's smootherstep-derivative stretch) and
          elastically restores on arrival. Armed by JS on click only. */
@@ -277,21 +285,22 @@
       }
 
       .stage {
+        --stage-padding: clamp(28px, 5vw, 72px);
         position: relative;
         z-index: 2;
         max-width: 1280px;
         margin: 0 auto;
         min-height: calc(100svh - 62px);
-        padding: clamp(28px, 5vw, 72px);
+        padding: var(--stage-padding);
         display: grid;
-        grid-template-columns: 1.05fr 0.95fr;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
         grid-template-areas: 'head figure' 'foot figure';
         column-gap: clamp(44px, 6vw, 104px);
         align-content: center;
       }
       .intro-head { grid-area: head; align-self: end; }
       .intro-foot { grid-area: foot; align-self: start; }
-      .figure { grid-area: figure; align-self: center; justify-self: end; width: min(520px, 100%); margin: 0; position: relative; }
+      .figure { grid-area: figure; align-self: center; justify-self: center; width: min(456px, max(350px, 59svh), 100%); margin: 0; position: relative; }
 
       .eyebrow {
         display: flex; align-items: center; gap: 12px;
@@ -306,7 +315,7 @@
         margin: 0;
         font-family: var(--mincho);
         font-weight: 500;
-        font-size: clamp(76px, 10vw, 140px);
+        font-size: clamp(76px, 9.2vw, 128px);
         line-height: 1.04;
         letter-spacing: 0.05em;
         color: var(--ink);
@@ -329,8 +338,8 @@
         position: absolute; inset: -110px -130px -100px -110px; z-index: -1; pointer-events: none;
         transition: background 0.9s var(--ease);
         background:
-          radial-gradient(420px 240px at 26% 52%, rgb(233 183 196 / 0.5), transparent 62%),
-          radial-gradient(380px 220px at 66% 42%, rgb(246 211 220 / 0.55), transparent 64%);
+          radial-gradient(420px 240px at 26% 52%, rgb(233 183 196 / 0.44), transparent 62%),
+          radial-gradient(380px 220px at 66% 42%, rgb(246 211 220 / 0.48), transparent 64%);
       }
       /* On ink the wash deepens to rose so the clear glass still has colour to bend. */
       :root[data-theme='dark'] .actions-wash {
@@ -338,35 +347,36 @@
           radial-gradient(420px 240px at 26% 52%, rgb(201 111 138 / 0.34), transparent 62%),
           radial-gradient(380px 220px at 66% 42%, rgb(233 183 196 / 0.22), transparent 64%);
       }
-      .actions { display: flex; flex-wrap: wrap; gap: 14px; min-height: 48px; }
-      /* Fallback pills: identical geometry to GlassButton lg, replaced on idle.
-         Weighted press: fast sink, springy release; a whisper of chromatic
-         fringe on the rim (dispersion 1.12/1.00/0.88, after the dock finals). */
+      .actions { display: flex; flex-wrap: wrap; gap: 12px; min-height: 48px; }
+      /* The links keep their sizing and focus when the glass layer attaches. */
       .pill {
+        position: relative; isolation: isolate;
         display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-        height: 48px; padding: 0 24px; border-radius: 999px;
+        min-width: 48px; height: 48px; padding: 0 12px; border-radius: 999px;
         border: 1px solid rgb(43 38 32 / 0.12);
         background: rgb(255 255 255 / 0.55);
         backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-        color: var(--ink); font-size: 15px; font-weight: 600; text-decoration: none;
+        color: var(--ink); font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap;
         box-shadow:
           inset 1px 0 0 rgb(232 130 130 / 0.2), inset -1px 0 0 rgb(130 165 232 / 0.2),
           0 1px 2px rgb(43 38 32 / 0.06);
         transition: transform 0.5s var(--spring-pop), background-color 0.7s var(--ease),
           border-color 0.7s var(--ease), color 0.7s var(--ease), box-shadow 0.5s var(--damp);
       }
-      .pill:hover {
+      .pill:not([data-glass-ready]):hover {
         background: rgb(255 255 255 / 0.75);
         transform: translateY(-1.5px);
         box-shadow:
           inset 1px 0 0 rgb(232 130 130 / 0.26), inset -1px 0 0 rgb(130 165 232 / 0.26),
           0 10px 22px -12px rgb(43 38 32 / 0.35);
       }
-      .pill:active { transform: translateY(0) scale(0.96); transition-duration: 0.12s; }
+      .pill:not([data-glass-ready]):active { transform: translateY(0) scale(0.96); transition-duration: 0.12s; }
       .pill svg { width: 18px; height: 18px; flex: none; }
+      .email-short { display: none; }
       .actions-note {
         margin: 16px 0 0;
         font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; color: var(--ink-soft);
+        overflow-wrap: anywhere;
       }
       .byline {
         margin: 40px 0 0; padding-top: 20px; border-top: 1px solid var(--line);
@@ -401,7 +411,7 @@
       }
       .avatar {
         position: absolute; left: -34px; bottom: 34px;
-        width: 112px; height: 112px; border-radius: 50%; object-fit: cover;
+        width: 104px; height: 104px; border-radius: 50%; object-fit: cover;
         border: 4px solid var(--ground);
         outline: 1px solid var(--line);
         box-shadow: 0 16px 34px -16px rgb(43 38 32 / 0.45);
@@ -437,7 +447,7 @@
          breathing, blinking, ear twitches, an occasional head tilt; click for
          a happy jump and a burst of sakura. Transform/opacity only, no CLS. */
       .alpaca {
-        position: absolute; z-index: 3; left: 14px; top: -60px; width: 112px;
+        position: absolute; z-index: 3; left: 14px; top: -36px; width: 104px;
         padding: 0; border: 0; background: none; cursor: pointer;
         -webkit-tap-highlight-color: transparent;
         transform-origin: 50% 94%;
@@ -635,7 +645,7 @@
         to { opacity: 1; transform: translateY(0); }
       }
       @media (prefers-reduced-motion: reduce) {
-        .rise { animation: none; }
+        .rise, .figure.rise, .name.rise { animation: none; }
         .petal { display: none; }
         .alpaca, .alpaca-head, .alpaca .ear, .alpaca .eye, .switch-fallback .knob { animation: none !important; }
         .chronicle.reveal .chronicle-head, .chronicle.reveal .entry { opacity: 1; transform: none; }
@@ -646,20 +656,42 @@
 
       @media (max-width: 959px) {
         .stage {
-          grid-template-columns: 1fr;
+          grid-template-columns: minmax(0, 1fr);
           grid-template-areas: 'head' 'figure' 'foot';
-          row-gap: 40px;
+          row-gap: 36px;
           padding-top: 44px;
           align-content: start;
         }
-        .figure { justify-self: center; width: min(400px, 82vw); }
-        .avatar { left: -14px; bottom: 26px; width: 92px; height: 92px; }
-        .alpaca { width: 86px; top: -40px; left: 8px; }
+        .figure { width: min(390px, 78vw); }
+        .avatar { left: -14px; bottom: 26px; width: 86px; height: 86px; }
+        .alpaca { width: 78px; top: -33px; left: 8px; }
         .entry { padding-left: 50px; }
         .side-vertical { display: none; }
         .name { font-size: clamp(68px, 19vw, 96px); }
         .actions-wrap { margin-top: 8px; }
+        .actions-wash { inset-inline: calc(-1 * var(--stage-padding)); }
         footer { padding-bottom: 28px; }
+      }
+      @media (max-width: 600px) {
+        .stage { row-gap: 30px; }
+        .intro-head .eyebrow { margin-bottom: 18px; }
+        .name { font-size: clamp(52px, 17.5vw, 88px); }
+        .handle { margin-top: 14px; }
+        .tagline { margin-top: 22px; }
+        .figure figcaption { margin-top: 12px; }
+        .alpaca { top: -25px; }
+        .frame::after { transform: translate(12px, 12px); }
+        .actions-wrap { margin-top: 0; }
+        .actions { gap: 10px; }
+        .email-address { display: none; }
+        .email-short { display: inline; }
+        .actions-note { margin-top: 12px; }
+        .byline { margin-top: 24px; padding-top: 12px; }
+      }
+      @media (max-width: 360px) {
+        .actions { gap: 8px; }
+        .pill { padding-inline: 8px; gap: 6px; font-size: 14px; }
+        .pill svg { width: 16px; height: 16px; }
       }
     </style>
   </head>
@@ -700,12 +732,12 @@
             <source
               type="image/avif"
               srcset="img/portrait-320.avif 320w, img/portrait-480.avif 480w, img/portrait-562.avif 562w"
-              sizes="(max-width: 959px) 76vw, 480px"
+              sizes="(max-width: 600px) 72vw, (max-width: 959px) min(370px, 78vw), 420px"
             />
             <source
               type="image/webp"
               srcset="img/portrait-320.webp 320w, img/portrait-480.webp 480w, img/portrait-562.webp 562w"
-              sizes="(max-width: 959px) 76vw, 480px"
+              sizes="(max-width: 600px) 72vw, (max-width: 959px) min(370px, 78vw), 420px"
             />
             <img
               src="img/portrait-562.webp"
@@ -719,8 +751,8 @@
           <span class="seal" aria-hidden="true">桜</span>
         </div>
         <picture>
-          <source type="image/avif" srcset="img/avatar-184.avif 184w, img/avatar-224.avif 224w, img/avatar-336.avif 336w" sizes="(max-width: 959px) 92px, 112px" />
-          <source type="image/webp" srcset="img/avatar-184.webp 184w, img/avatar-224.webp 224w, img/avatar-336.webp 336w" sizes="(max-width: 959px) 92px, 112px" />
+          <source type="image/avif" srcset="img/avatar-184.avif 184w, img/avatar-224.avif 224w, img/avatar-336.avif 336w" sizes="(max-width: 959px) 86px, 104px" />
+          <source type="image/webp" srcset="img/avatar-184.webp 184w, img/avatar-224.webp 224w, img/avatar-336.webp 336w" sizes="(max-width: 959px) 86px, 104px" />
           <img class="avatar" src="img/avatar-224.webp" width="112" height="112" alt="樱花猫耳头像" fetchpriority="low" decoding="async" />
         </picture>
         <button class="alpaca" id="alpaca" type="button" aria-label="Muse 羊驼，点一下试试">
@@ -787,17 +819,18 @@
         <div class="actions-wrap">
           <div class="actions-wash" aria-hidden="true"></div>
           <div class="actions" id="glass-actions">
-            <a class="pill" href="https://t.me/RealSakural" target="_blank" rel="noopener noreferrer">
+            <a class="pill" data-glass-host href="https://t.me/RealSakural" target="_blank" rel="noopener noreferrer">
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
               Telegram
             </a>
-            <a class="pill" href="https://x.com/shiseioko" target="_blank" rel="noopener noreferrer">
+            <a class="pill" data-glass-host href="https://x.com/shiseioko" target="_blank" rel="noopener noreferrer">
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>
               X
             </a>
-            <a class="pill" href="mailto:shiseioko@gmail.com">
+            <a class="pill" data-glass-host href="mailto:shiseioko@gmail.com">
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
-              shiseioko@gmail.com
+              <span class="email-address">shiseioko@gmail.com</span>
+              <span class="email-short">Email</span>
             </a>
           </div>
           <p class="actions-note">t.me/RealSakural&nbsp;&nbsp;·&nbsp;&nbsp;x.com/shiseioko</p>

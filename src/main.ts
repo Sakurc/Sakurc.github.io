@@ -1,17 +1,14 @@
 // Static-first loader: the hero above is plain HTML + inline CSS and paints
 // immediately. React + the liquid-glass engine load on idle (or on first
-// pointer intent over the actions) and swap the fallback pills for real
-// refracting glass — same geometry, no layout shift, links work either way.
-import { currentTheme, followSystem, toggleTheme } from './theme'
+// pointer intent over the actions) and add refraction to the existing links.
+import { applyTheme, currentTheme, followSystem, toggleTheme } from './theme'
 
 // Fallback switch works from first paint; the glass Switch replaces it on idle.
 const fallback = document.querySelector<HTMLButtonElement>('.switch-fallback')
 if (fallback) {
-  const sync = () => fallback.setAttribute('aria-checked', String(currentTheme() === 'dark'))
-  sync()
+  fallback.setAttribute('aria-checked', String(currentTheme() === 'dark'))
   fallback.addEventListener('click', () => {
     toggleTheme()
-    sync()
     // Velocity-stretch the knob for this flip only (fluid-toggle homage).
     fallback.classList.remove('flipping')
     void fallback.offsetWidth
@@ -21,6 +18,10 @@ if (fallback) {
     })
   })
 }
+document.addEventListener('shiseioko:set-theme', (event) => {
+  if (!(event instanceof CustomEvent) || typeof event.detail !== 'boolean') return
+  applyTheme(event.detail ? 'dark' : 'light')
+})
 followSystem()
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
@@ -76,7 +77,9 @@ let started = false
 function loadGlass() {
   if (started) return
   started = true
-  void import('./glass')
+  void import('./glass').catch(() => {
+    // The initial HTML remains interactive if the enhancement cannot load.
+  })
 }
 
 for (const host of [document.getElementById('glass-actions'), document.querySelector('.theme-toggle')]) {

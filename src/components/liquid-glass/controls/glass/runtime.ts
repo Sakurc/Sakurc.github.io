@@ -462,6 +462,7 @@ async function createRuntime() {
   glCanvas.addEventListener('webglcontextlost', (e) => {
     e.preventDefault()
     alive = false
+    for (const view of views) view.canvas.removeAttribute('data-glass-painted')
   })
   glCanvas.addEventListener('webglcontextrestored', () => {
     for (const v of views) {
@@ -716,6 +717,7 @@ async function createRuntime() {
     gl.drawArrays(gl.TRIANGLES, 0, 6)
     v.ctx.clearRect(0, 0, v.devW, v.devH)
     v.ctx.drawImage(glCanvas, 0, 0, v.devW, v.devH, 0, 0, v.devW, v.devH)
+    if (!v.canvas.hasAttribute('data-glass-painted')) v.canvas.setAttribute('data-glass-painted', '')
   }
 
   function render(v: View, refresh: boolean) {
