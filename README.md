@@ -1,26 +1,31 @@
 # 桜非存 · ShiseiOko
 
-Personal page — Japanese classical aesthetics (wabi-sabi, yūgen, mono no aware, ma)
-with liquid-glass controls (bilalgursen/liquid-glass), static-first for extreme load speed.
+我的个人页。日式古典审美（侘寂、幽玄、物哀、留白），按钮和开关用了
+液态玻璃效果（bilalgursen/liquid-glass）。页面先把文字和排版显示出来，
+玻璃效果随后加载，所以打开很快。
 
-- Static HTML shell + inline critical CSS paints first; React + glass engine lazy-load on idle.
-- Portrait/avatar: AVIF/WebP, responsive sizes. Mincho font: subset woff2 (~9 KB).
-  Chronicle Latin: Cormorant Garamond subset woff2 (Medium/SemiBold/Italic,
-  ~11–17 KB, `scripts/fonts-cormorant.py`), not preloaded (below the fold).
-- Muse the alpaca (inline SVG + CSS): breathing, blinking, ear twitches, head tilts;
-  click for a happy jump + sakura burst. 年表 chronicle with instrument ticks
-  (every fifth longer + vermilion).
-- Motion language after dinggao.design's free finals: springQuint sampled to CSS
-  `linear()`, exponential-damping ease, velocity-stretched toggle knob, weighted
-  press (fast sink, springy release), chromatic rim fringe on fallback pills.
-- Build: `npm run build` · Screenshots: `npm run shots` · Perf: `npm run perf`
+- 打开页面时先显示静态内容，玻璃效果等浏览器空闲了再加载，不拖慢首屏。
+- 肖像和头像用了体积更小的 AVIF/WebP 图片，并按屏幕大小准备了不同尺寸。
+  明朝体字体只保留页面用到的字，文件约 9 KB；年表用的英文字体
+  Cormorant Garamond 同样只保留用到的字（约 11–17 KB），因为它在页面下方，
+  不提前加载。
+- 页面上的羊驼 Muse 是手绘的矢量图加动画：会呼吸、眨眼、动耳朵、歪头；
+  点它会开心地跳一下，飘出樱花。年表像一把尺子，每五格有一道更长的朱红刻度。
+- 动画的手感参考了 dinggao.design 的做法：带弹性的缓动、开关滑块滑动时
+  会微微拉长、按下去沉得快松开时弹回来。
+- 构建：`npm run build` · 截图：`npm run shots` · 测速：`npm run perf`
 
-Live: https://sakurc.github.io/
+在线地址：https://sakurc.github.io/
 
-## 性能验收线（2026-12-07 夜里复盘提案 4，用户全批）
+## 快
 
-- 首屏 LCP ≤ 2.5s（中端安卓 4G 模拟）；封面/OG 图 ≤ 200KB 且有 WebP/AVIF 版本；
-  总 JS ≤ 150KB gzip（玻璃引擎懒加载不进首屏）。
-- 每次部署前按线实测并附数字汇报，超线先优化再上线。
-- 2026-12-07 实测（慢速 4G 1.6Mbps + 4 倍 CPU 节流、冷缓存）：移动 LCP 440ms、
-  桌面 692ms、CLS 0；OG 封面 72KB；首屏线缆桌面 37.1KB / 移动 32.7KB——全线过线。
+这个页面对速度有硬要求：
+
+- 手机上打开，主体内容要在 2.5 秒内显示出来（按中端安卓手机、4G 网络模拟测试）；
+  分享封面图不超过 200 KB，并准备体积更小的版本；页面代码总量有上限，
+  玻璃效果不算进首屏，免得拖慢打开速度。
+- 每次上线前都实测一遍并报数字，超标了先优化，再上线。
+- 2026-12-07 实测（模拟慢速 4G、手机性能打四折、第一次打开没有缓存）：
+  手机上约 0.44 秒主体内容就显示出来，电脑上约 0.69 秒，页面显示后
+  不会跳来跳去；分享封面图 72 KB；首屏实际下载量电脑约 37 KB、
+  手机约 33 KB——全部达标。
