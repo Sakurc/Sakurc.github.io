@@ -1,36 +1,137 @@
-// Post-build: inline the compiled CSS into index.html so first paint needs
-// zero stylesheet requests, then report real transfer sizes (gzip).
+// Post-build squeeze, run after `vite build`:
+//  1. minify the hand-written critical <style> (lightningcss)
+//  2. inline the tiny entry JS module into index.html (one less request
+//     on the critical path; the glass chunk stays a lazy dynamic import)
+//  3. minify HTML whitespace/comments outside script/style
+//  4. generate dist/sw.js — versioned precache of shell + assets so
+//     repeat visits paint from cache (stale-while-revalidate for HTML)
+//  5. report real transfer sizes (gzip)
 import { readFileSync, writeFileSync, readdirSync, statSync, rmSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
+import { createHash } from 'node:crypto'
 import { join } from 'node:path'
+import { transform } from 'lightningcss'
 
-const dist = new URL('../dist/', import.meta.url).pathname
+const dist = process.env.DIST_DIR ?? new URL('../dist/', import.meta.url).pathname
 const htmlPath = join(dist, 'index.html')
 let html = readFileSync(htmlPath, 'utf8')
 
+// 1. Critical CSS minify. (A stylesheet <link> should no longer exist —
+//    Tailwind rides with the lazy glass chunk. If one appears, inline it
+//    rather than block first paint on a request.)
 const linkRe = /<link[^>]+rel="stylesheet"[^>]*href="([^"]+)"[^>]*>/
-const m = html.match(linkRe)
-if (m) {
-  const cssPath = join(dist, m[1].replace(/^\.\//, ''))
-  const css = readFileSync(cssPath, 'utf8')
-  html = html.replace(m[0], `<style>${css}</style>`)
+const link = html.match(linkRe)
+if (link) {
+  const cssPath = join(dist, link[1].replace(/^\.\//, ''))
+  html = html.replace(link[0], `<style>${readFileSync(cssPath, 'utf8')}</style>`)
   rmSync(cssPath)
-  console.log(`inlined CSS: ${css.length} B raw, ${gzipSync(css).length} B gzip`)
-} else {
-  console.log('no stylesheet link found (already inlined?)')
+  console.log('inlined stray stylesheet link')
 }
-writeFileSync(htmlPath, html)
+html = html.replace(/<style>([\s\S]*?)<\/style>/g, (_, css) => {
+  const { code } = transform({ filename: 'critical.css', code: Buffer.from(css), minify: true })
+  return `<style>${code.toString()}</style>`
+})
 
+// 2. Inline entry JS.
+const scriptRe = /<script type="module" crossorigin src="\.\/(assets\/index-[^"]+\.js)"><\/script>/
+const script = html.match(scriptRe)
+if (script) {
+  const jsPath = join(dist, script[1])
+  let js = readFileSync(jsPath, 'utf8')
+  // Dynamic imports were relative to assets/; from the document they
+  // need the assets/ prefix. Static imports would too (none expected).
+  js = js
+    .replaceAll('import(`./', 'import(`./assets/')
+    .replaceAll('"./', '"./assets/')
+    .replaceAll('</script', '<\\/script')
+  html = html.replace(script[0], `<script type="module">${js}</script>`)
+  rmSync(jsPath)
+  console.log(`inlined entry JS: ${js.length} B raw`)
+} else {
+  console.log('WARNING: entry script tag not found, not inlined')
+}
+
+// 3. HTML minify outside script/style segments.
+html = html
+  .split(/(<script[\s\S]*?<\/script>|<style>[\s\S]*?<\/style>)/g)
+  .map((seg) =>
+    seg.startsWith('<script') || seg.startsWith('<style>')
+      ? seg
+      : seg.replace(/<!--[\s\S]*?-->/g, '').replace(/\s+/g, ' ').replace(/> </g, '><'),
+  )
+  .join('')
+  .trim()
+writeFileSync(htmlPath, html)
+console.log(`index.html: ${html.length} B raw, ${gzipSync(html).length} B gzip`)
+
+// 4. Service worker with content-versioned precache.
+const collect = (dir, prefix = '') => {
+  const out = []
+  for (const name of readdirSync(dir).sort()) {
+    if (name.startsWith('.')) continue
+    const p = join(dir, name)
+    if (statSync(p).isDirectory()) out.push(...collect(p, `${prefix}${name}/`))
+    else out.push(`${prefix}${name}`)
+  }
+  return out
+}
+const precache = collect(dist).filter(
+  (f) => f !== 'sw.js' && f !== 'img/og.jpg' && f !== 'img/icon-180.png' && !f.endsWith('.map'),
+)
+const version = createHash('sha256')
+for (const f of precache) version.update(f).update(readFileSync(join(dist, f)))
+const cacheName = `shiseioko-${version.digest('hex').slice(0, 12)}`
+const sw = `// Generated at build time by scripts/inline-css.mjs. Do not edit.
+const CACHE = ${JSON.stringify(cacheName)}
+const PRECACHE = ${JSON.stringify(['./', ...precache])}
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()))
+})
+self.addEventListener('activate', (e) => {
+  e.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim()),
+  )
+})
+self.addEventListener('fetch', (e) => {
+  const { request } = e
+  if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return
+  if (request.mode === 'navigate') {
+    // Stale-while-revalidate: instant paint from cache, fresh copy next time.
+    e.respondWith(
+      caches.open(CACHE).then(async (cache) => {
+        const cached = await cache.match('./index.html')
+        const network = fetch(request)
+          .then((res) => { if (res.ok) cache.put('./index.html', res.clone()); return res })
+          .catch(() => cached)
+        return cached ?? network
+      }),
+    )
+    return
+  }
+  // Hashed assets + versioned cache name: cache-first is safe.
+  e.respondWith(
+    caches.match(request).then((cached) =>
+      cached ??
+      fetch(request).then((res) => {
+        if (res.ok) {
+          const copy = res.clone()
+          caches.open(CACHE).then((c) => c.put(request, copy))
+        }
+        return res
+      }),
+    ),
+  )
+})
+`
+writeFileSync(join(dist, 'sw.js'), sw)
+console.log(`sw.js: cache ${cacheName}, precache ${precache.length + 1} entries`)
+
+// 5. Sizes.
 const kb = (n) => `${(n / 1024).toFixed(1)} KB`
 console.log('\n--- dist sizes (raw / gzip) ---')
-const walk = (dir, prefix = '') => {
-  for (const name of readdirSync(dir).sort()) {
-    const p = join(dir, name)
-    if (statSync(p).isDirectory()) walk(p, `${prefix}${name}/`)
-    else {
-      const buf = readFileSync(p)
-      console.log(`${prefix}${name.padEnd(34)} ${kb(buf.length).padStart(9)} / ${kb(gzipSync(buf).length).padStart(9)}`)
-    }
-  }
+for (const f of collect(dist)) {
+  const buf = readFileSync(join(dist, f))
+  console.log(`${f.padEnd(36)} ${kb(buf.length).padStart(9)} / ${kb(gzipSync(buf, { level: 9 }).length).padStart(9)}`)
 }
-walk(dist)

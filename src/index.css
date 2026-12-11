@@ -1,5 +1,12 @@
-@import 'tailwindcss';
+/* Glass-only stylesheet: imported by the lazy glass chunk, never by the
+   static shell, so first paint ships zero Tailwind. Source scanning is
+   restricted to the components this page actually mounts (GlassButton +
+   Switch and their layers) instead of the whole liquid-glass kit. */
+@import 'tailwindcss' source(none);
+@source './glass.tsx';
+@source './components/liquid-glass/glass-button.tsx';
+@source './components/liquid-glass/glass-layer.tsx';
+@source './components/liquid-glass/controls/Switch.tsx';
 
-/* `dark:` follows <html data-theme="dark">, same convention as liquid-glass.
-   This page is light (washi ground), so dark variants stay dormant. */
+/* `dark:` follows <html data-theme="dark">, same convention as liquid-glass. */
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));

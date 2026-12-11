@@ -14,50 +14,32 @@ mkdirSync(OUT, { recursive: true })
 // Portrait: source 750x750. Face sits centre-left, hat fills the top.
 // Crop 562x750 (3:4) starting x=94 keeps face + hat drape + water drops.
 const portrait = sharp(SRC_PORTRAIT).extract({ left: 94, top: 0, width: 562, height: 750 })
-for (const w of [400, 562]) {
+for (const w of [320, 480, 562]) {
   await portrait
     .clone()
     .resize({ width: w })
-    .webp({ quality: 80, effort: 6 })
+    .webp({ quality: 72, effort: 6 })
     .toFile(`${OUT}portrait-${w}.webp`)
   await portrait
     .clone()
     .resize({ width: w })
-    .avif({ quality: 62, effort: 6 })
+    .avif({ quality: 48, effort: 6 })
     .toFile(`${OUT}portrait-${w}.avif`)
 }
 
 // Pink avatar: face is lower-centre; crop square around it, then 224/336.
 const pink = sharp(SRC_PINK).extract({ left: 60, top: 90, width: 630, height: 630 })
-for (const w of [224, 336]) {
+for (const w of [184, 224, 336]) {
   await pink
     .clone()
     .resize({ width: w })
-    .webp({ quality: 82, effort: 6 })
+    .webp({ quality: 75, effort: 6 })
     .toFile(`${OUT}avatar-${w}.webp`)
   await pink
     .clone()
     .resize({ width: w })
-    .avif({ quality: 64, effort: 6 })
+    .avif({ quality: 50, effort: 6 })
     .toFile(`${OUT}avatar-${w}.avif`)
 }
-
-// Open-graph image: portrait on washi ground, 1200x630.
-const ogBase = await sharp({
-  create: { width: 1200, height: 630, channels: 3, background: { r: 246, g: 241, b: 231 } },
-})
-  .composite([
-    {
-      input: await sharp(SRC_PORTRAIT)
-        .extract({ left: 94, top: 0, width: 562, height: 750 })
-        .resize({ height: 630 })
-        .png()
-        .toBuffer(),
-      left: 728,
-      top: 0,
-    },
-  ])
-  .jpeg({ quality: 84 })
-  .toFile(`${OUT}og.jpg`)
 
 console.log('images done')

@@ -2,7 +2,6 @@
 // immediately. React + the liquid-glass engine load on idle (or on first
 // pointer intent over the actions) and swap the fallback pills for real
 // refracting glass — same geometry, no layout shift, links work either way.
-import './index.css'
 import { currentTheme, followSystem, toggleTheme } from './theme'
 
 // Fallback switch works from first paint; the glass Switch replaces it on idle.
@@ -95,3 +94,18 @@ function schedule() {
 }
 if (document.readyState === 'complete') schedule()
 else window.addEventListener('load', schedule, { once: true })
+
+// Repeat visits: service worker precaches the shell + assets (generated
+// at build time with a content version), so the second open paints from
+// cache while a fresh copy is fetched in the background.
+if ('serviceWorker' in navigator) {
+  window.addEventListener(
+    'load',
+    () => {
+      const register = () => void navigator.serviceWorker.register('sw.js').catch(() => {})
+      if ('requestIdleCallback' in window) requestIdleCallback(register, { timeout: 4000 })
+      else setTimeout(register, 1500)
+    },
+    { once: true },
+  )
+}

@@ -1,8 +1,26 @@
+import './index.css'
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { GlassButton } from '@/components/liquid-glass/glass-button'
 import { Switch } from '@/components/liquid-glass/controls/Switch'
-import { applyTheme, currentTheme } from './theme'
+
+// Theme helpers duplicated (tiny) instead of imported from ./theme:
+// sharing a module with the entry would make this chunk import the
+// entry file, which the build inlines into index.html and deletes.
+const currentTheme = (): 'dark' | 'light' =>
+  document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'
+function applyTheme(theme: 'dark' | 'light') {
+  document.documentElement.dataset.theme = theme
+  document.documentElement.style.colorScheme = theme
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute('content', theme === 'dark' ? '#171410' : '#f6f1e7')
+  try {
+    localStorage.setItem('shiseioko-theme', theme)
+  } catch {
+    /* private mode */
+  }
+}
 
 const TelegramIcon = (
   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">

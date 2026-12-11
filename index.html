@@ -30,23 +30,18 @@
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c73e2c'/%3E%3Ctext x='32' y='45' font-size='36' text-anchor='middle' fill='%23f6f1e7' font-family='serif'%3E%E6%A1%9C%3C/text%3E%3C/svg%3E"
     />
+    <link rel="apple-touch-icon" href="img/icon-180.png" />
     <link rel="preload" as="font" type="font/woff2" href="fonts/shippori-Medium.woff2" crossorigin />
     <link
       rel="preload"
       as="image"
       type="image/avif"
-      imagesrcset="img/portrait-400.avif 400w, img/portrait-562.avif 562w"
-      imagesizes="(max-width: 959px) 86vw, 520px"
+      imagesrcset="img/portrait-320.avif 320w, img/portrait-480.avif 480w, img/portrait-562.avif 562w"
+      imagesizes="(max-width: 959px) 76vw, 480px"
       fetchpriority="high"
     />
     <!-- Critical CSS: the whole first paint. No external stylesheet blocks it. -->
     <style>
-      @font-face {
-        font-family: 'Shippori Mincho Sub';
-        src: url('fonts/shippori-Regular.woff2') format('woff2');
-        font-weight: 400;
-        font-display: swap;
-      }
       @font-face {
         font-family: 'Shippori Mincho Sub';
         src: url('fonts/shippori-Medium.woff2') format('woff2');
@@ -60,12 +55,6 @@
         font-family: 'Cormorant Garamond Sub';
         src: url('fonts/cormorant-Medium.woff2') format('woff2');
         font-weight: 500;
-        font-display: swap;
-      }
-      @font-face {
-        font-family: 'Cormorant Garamond Sub';
-        src: url('fonts/cormorant-SemiBold.woff2') format('woff2');
-        font-weight: 600;
         font-display: swap;
       }
       @font-face {
@@ -106,7 +95,20 @@
         --alpaca-line: rgb(43 38 32 / 0.18);
       }
       * { box-sizing: border-box; }
-      html { scroll-behavior: smooth; }
+      /* Layout-affecting slice of Tailwind preflight, duplicated early:
+         the full preflight now arrives late with the lazy glass CSS and
+         must not move anything when it lands (CLS 0). */
+      *, ::before, ::after { margin: 0; padding: 0; border: 0 solid; }
+      h1, h2, h3, h4, h5, h6 { font-size: inherit; font-weight: inherit; }
+      a { color: inherit; text-decoration: inherit; }
+      ol, ul { list-style: none; }
+      img, svg { display: block; vertical-align: middle; }
+      img { max-width: 100%; height: auto; }
+      button { font: inherit; letter-spacing: inherit; color: inherit; background: transparent; }
+      /* line-height matches Tailwind preflight, which now arrives late
+         with the lazy glass CSS — without this the late stylesheet
+         reflows every text block (CLS). */
+      html { scroll-behavior: smooth; line-height: 1.5; -webkit-tap-highlight-color: transparent; }
       body {
         margin: 0;
         min-height: 100svh;
@@ -242,6 +244,16 @@
         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0.17 0 0 0 0 0.15 0 0 0 0 0.13 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
       }
 
+      /* Art-book cover frame: one fine inset hairline around the whole
+         page (cover styles #8 东方式极简 / #98 纸鹤光影 — rice paper,
+         fine type, big whitespace, a single ruled edge). */
+      .cover-frame {
+        position: fixed; inset: 12px; z-index: 1; pointer-events: none;
+        border: 1px solid var(--line);
+        transition: border-color 0.7s var(--ease);
+      }
+      @media (max-width: 959px) { .cover-frame { inset: 8px; } }
+
       /* Drifting sakura — a few petals, slow, transform-only. */
       .petals { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
       .petal {
@@ -306,7 +318,7 @@
       .tagline {
         display: flex; align-items: center; gap: 14px;
         margin: 34px 0 0;
-        font-family: var(--mincho); font-size: clamp(20px, 2.4vw, 25px);
+        font-family: var(--mincho); font-weight: 500; font-size: clamp(20px, 2.4vw, 25px);
         letter-spacing: 0.16em; color: var(--ink);
       }
       .tagline::before { content: ''; width: 26px; height: 1px; background: var(--shu); flex: none; }
@@ -359,7 +371,7 @@
       .byline {
         margin: 40px 0 0; padding-top: 20px; border-top: 1px solid var(--line);
         max-width: 420px;
-        font-family: var(--mincho); font-size: 14px; letter-spacing: 0.22em; color: var(--ink-soft);
+        font-family: var(--mincho); font-weight: 500; font-size: 14px; letter-spacing: 0.22em; color: var(--ink-soft);
       }
       .byline b { font-weight: 500; color: var(--ink); }
 
@@ -405,7 +417,7 @@
         position: fixed; right: clamp(16px, 2.6vw, 40px); top: 50%; z-index: 2;
         transform: translateY(-50%);
         writing-mode: vertical-rl;
-        font-family: var(--mincho); font-size: 15px; letter-spacing: 0.52em;
+        font-family: var(--mincho); font-weight: 500; font-size: 15px; letter-spacing: 0.52em;
         color: var(--ink-soft); user-select: none;
       }
       .side-vertical::after {
@@ -531,13 +543,13 @@
         font-size: clamp(42px, 5.4vw, 58px); line-height: 1.1; letter-spacing: 0.14em;
       }
       .chronicle-head .eyebrow {
-        font-family: var(--garamond); font-weight: 600; font-size: 15px;
+        font-family: var(--garamond); font-weight: 500; font-size: 15px;
         letter-spacing: 0.38em; font-feature-settings: 'smcp';
       }
       .chronicle-sub {
         margin: 16px 0 0;
         font-family: 'Shippori Mincho Sub', 'Songti SC', 'STSong', 'Noto Serif SC', serif;
-        font-size: 13.5px; letter-spacing: 0.42em; color: var(--ink-soft);
+        font-weight: 500; font-size: 13.5px; letter-spacing: 0.42em; color: var(--ink-soft);
       }
       .timeline { position: relative; list-style: none; margin: 0; padding: 0; }
       .timeline::before {
@@ -653,6 +665,7 @@
   </head>
   <body>
     <div class="ground" aria-hidden="true"></div>
+    <div class="cover-frame" aria-hidden="true"></div>
     <div class="petals" aria-hidden="true">
       <span class="petal" style="left:6%;width:13px;height:13px;animation-duration:19s;animation-delay:-4s"></span>
       <span class="petal" style="left:18%;width:9px;height:9px;animation-duration:24s;animation-delay:-13s;filter:blur(.6px)"></span>
@@ -686,13 +699,13 @@
           <picture>
             <source
               type="image/avif"
-              srcset="img/portrait-400.avif 400w, img/portrait-562.avif 562w"
-              sizes="(max-width: 959px) 86vw, 520px"
+              srcset="img/portrait-320.avif 320w, img/portrait-480.avif 480w, img/portrait-562.avif 562w"
+              sizes="(max-width: 959px) 76vw, 480px"
             />
             <source
               type="image/webp"
-              srcset="img/portrait-400.webp 400w, img/portrait-562.webp 562w"
-              sizes="(max-width: 959px) 86vw, 520px"
+              srcset="img/portrait-320.webp 320w, img/portrait-480.webp 480w, img/portrait-562.webp 562w"
+              sizes="(max-width: 959px) 76vw, 480px"
             />
             <img
               src="img/portrait-562.webp"
@@ -706,9 +719,9 @@
           <span class="seal" aria-hidden="true">桜</span>
         </div>
         <picture>
-          <source type="image/avif" srcset="img/avatar-224.avif 224w, img/avatar-336.avif 336w" sizes="112px" />
-          <source type="image/webp" srcset="img/avatar-224.webp 224w, img/avatar-336.webp 336w" sizes="112px" />
-          <img class="avatar" src="img/avatar-224.webp" width="112" height="112" alt="樱花猫耳头像" decoding="async" />
+          <source type="image/avif" srcset="img/avatar-184.avif 184w, img/avatar-224.avif 224w, img/avatar-336.avif 336w" sizes="(max-width: 959px) 92px, 112px" />
+          <source type="image/webp" srcset="img/avatar-184.webp 184w, img/avatar-224.webp 224w, img/avatar-336.webp 336w" sizes="(max-width: 959px) 92px, 112px" />
+          <img class="avatar" src="img/avatar-224.webp" width="112" height="112" alt="樱花猫耳头像" fetchpriority="low" decoding="async" />
         </picture>
         <button class="alpaca" id="alpaca" type="button" aria-label="Muse 羊驼，点一下试试">
           <svg viewBox="0 0 120 140" aria-hidden="true">

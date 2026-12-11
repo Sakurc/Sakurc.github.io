@@ -13,7 +13,19 @@ export default defineConfig({
     // The static shell paints first; React + the glass engine arrive as a
     // lazy chunk on idle, so they never block first paint or LCP.
     chunkSizeWarningLimit: 600,
-    cssCodeSplit: false,
+    // CSS code-splitting stays ON: Tailwind belongs to the lazy glass
+    // chunk and loads with it on idle, never in the critical HTML.
+    cssMinify: 'lightningcss',
+    target: 'es2022',
     modulePreload: false,
+    rolldownOptions: {
+      output: {
+        // Shared helpers (vite preload) must not land in the entry chunk:
+        // the entry is inlined into index.html and deleted post-build.
+        codeSplitting: {
+          groups: [{ name: 'shared', test: /vite[/\\].*preload|preload-helper/, priority: 10 }],
+        },
+      },
+    },
   },
 })
