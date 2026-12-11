@@ -204,7 +204,11 @@
         100% { transform: translateX(0) scaleX(1); }
       }
 
-      /* Washi ground: warm paper wash + two quiet colour fields for the glass to bend. */
+      /* Washi ground: Cashmere Sand quiet-luxury gradient (taste archive
+         gradients-quiet-luxury #01 — its lightest stop #F6F1E9 is the washi
+         ground itself, its deepest #2F2721 the ink). Day rides the light
+         stops on a 135deg silk diagonal; night the deep stops. Sakura and
+         vermilion colour fields stay on top for the glass to bend. */
       .ground {
         position: fixed;
         inset: 0;
@@ -213,7 +217,8 @@
           radial-gradient(880px 560px at 12% 88%, rgb(233 183 196 / 0.34), transparent 64%),
           radial-gradient(760px 520px at 92% 6%, rgb(199 62 44 / 0.07), transparent 60%),
           radial-gradient(1000px 700px at 78% 96%, rgb(214 196 164 / 0.35), transparent 66%),
-          linear-gradient(180deg, #f8f3ea 0%, #f5efe1 52%, #f0e7d4 100%);
+          linear-gradient(115deg, transparent 40%, rgb(255 253 247 / 0.45) 50%, transparent 60%),
+          linear-gradient(135deg, #fbf7ee 0%, #f6f1e9 36%, #f0e6d2 70%, #ebdec4 100%);
       }
       /* Night ground crossfades over the day ground — gradients can't tween. */
       .ground::after {
@@ -223,7 +228,8 @@
           radial-gradient(880px 560px at 12% 88%, rgb(201 111 138 / 0.2), transparent 64%),
           radial-gradient(760px 520px at 92% 6%, rgb(216 74 53 / 0.1), transparent 60%),
           radial-gradient(1000px 700px at 78% 96%, rgb(233 183 196 / 0.1), transparent 66%),
-          linear-gradient(180deg, #1b1712 0%, #16130e 52%, #100e0a 100%);
+          linear-gradient(115deg, transparent 40%, rgb(157 140 122 / 0.08) 50%, transparent 60%),
+          linear-gradient(135deg, #26201a 0%, #1c1712 38%, #15120e 72%, #0f0d0a 100%);
       }
       :root[data-theme='dark'] .ground::after { opacity: 1; }
       .grain {
