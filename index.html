@@ -188,21 +188,6 @@
       #theme-switch button:focus-visible, .pill:focus-visible { outline: 2px solid #3291ff; outline-offset: 3px; }
       [data-theme='dark'] #theme-switch button:not(:has(canvas[data-glass-painted])) { background: var(--shu); }
       [data-theme='dark'] #theme-switch .knob { transform: translateX(22px); }
-      /* Fluid-toggle homage: the knob stretches with its own velocity mid-flight
-         (+26% at peak, after dinggao's smootherstep-derivative stretch) and
-         elastically restores on arrival. Armed by JS on click only. */
-      .switch-fallback.flipping[aria-checked='true'] .knob { animation: knob-stretch-r 0.55s var(--damp); }
-      .switch-fallback.flipping[aria-checked='false'] .knob { animation: knob-stretch-l 0.55s var(--damp); }
-      @keyframes knob-stretch-r {
-        0% { transform: translateX(0) scaleX(1); }
-        45% { transform: translateX(11px) scaleX(1.26); }
-        100% { transform: translateX(22px) scaleX(1); }
-      }
-      @keyframes knob-stretch-l {
-        0% { transform: translateX(22px) scaleX(1); }
-        45% { transform: translateX(11px) scaleX(1.26); }
-        100% { transform: translateX(0) scaleX(1); }
-      }
 
       /* Washi ground: Cashmere Sand quiet-luxury gradient (taste archive
          gradients-quiet-luxury #01 — its lightest stop #F6F1E9 is the washi
@@ -232,12 +217,21 @@
           linear-gradient(135deg, #26201a 0%, #1c1712 38%, #15120e 72%, #0f0d0a 100%);
       }
       :root[data-theme='dark'] .ground::after { opacity: 1; }
+      /* First frame stays cheap: grain (full-screen blend) and the CSS
+         backdrop blurs join on idle via .settled (main.ts), fading in
+         over the entrance. Settled look is unchanged. */
+      html:not(.settled) .grain { opacity: 0; }
+      html:not(.settled) .pill, html:not(.settled) .theme-toggle {
+        backdrop-filter: none; -webkit-backdrop-filter: none;
+      }
+      html:not(.settled) .petal { animation-play-state: paused; opacity: 0; }
       .grain {
         position: fixed;
         inset: 0;
         z-index: 30;
         pointer-events: none;
         opacity: 0.5;
+        transition: opacity 1.2s var(--ease);
         mix-blend-mode: multiply;
         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0.17 0 0 0 0 0.15 0 0 0 0 0.13 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
       }
@@ -252,28 +246,12 @@
       }
       @media (max-width: 959px) { .cover-frame { inset: 8px; } }
 
-      /* Drifting sakura — a few petals, slow, transform-only. */
-      .petals { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
-      .petal {
-        position: absolute;
-        top: -4vh;
-        border-radius: 90% 4px 90% 4px;
-        background: radial-gradient(circle at 30% 30%, #f6d3dc, #e9b7c4 70%);
-        opacity: 0;
-        animation: fall linear infinite;
-        will-change: transform, opacity;
-      }
-      /* Petal physics: sway against the fall, flutter (scaleX) as it turns. */
-      @keyframes fall {
-        0% { transform: translate3d(0, -4vh, 0) rotate(0deg) scaleX(1); opacity: 0; }
-        8% { opacity: 0.55; }
-        25% { transform: translate3d(3.2vw, 24vh, 0) rotate(96deg) scaleX(0.62); }
-        50% { transform: translate3d(-0.6vw, 52vh, 0) rotate(188deg) scaleX(1); }
-        75% { transform: translate3d(2.4vw, 80vh, 0) rotate(274deg) scaleX(0.66); }
-        92% { opacity: 0.4; }
-        100% { transform: translate3d(-1.6vw, 108vh, 0) rotate(360deg) scaleX(1); opacity: 0; }
-      }
 
+
+      .petals { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+      .petal { position: absolute; top: -4vh; opacity: 0; }
+      .side-vertical { position: fixed; right: clamp(16px, 2.6vw, 40px); top: 50%; z-index: 2; transform: translateY(-50%); writing-mode: vertical-rl; font-family: var(--mincho); font-weight: 500; font-size: 15px; letter-spacing: 0.52em; color: var(--ink-soft); user-select: none; }
+      @media (max-width: 959px) { .side-vertical { display: none; } }
       .stage {
         --stage-padding: clamp(28px, 5vw, 72px);
         position: relative;
@@ -361,6 +339,14 @@
           0 10px 22px -12px rgb(43 38 32 / 0.35);
       }
       .pill:not([data-glass-ready]):active { transform: translateY(0) scale(0.96); transition-duration: 0.12s; }
+      /* Native WebGL2 glass (src/glass.ts) has drawn: its canvas is the
+         body now; CSS frost steps aside, shadow + motion stay. */
+      .pill[data-glass-ready] {
+        background: transparent; border-color: transparent;
+        backdrop-filter: none; -webkit-backdrop-filter: none;
+      }
+      .pill[data-glass-ready]:hover { transform: translateY(-1.5px); }
+      .pill[data-glass-ready]:active { transform: translateY(0) scale(0.96); transition-duration: 0.12s; }
       .pill svg { width: 18px; height: 18px; flex: none; }
       .email-short { display: none; }
       .actions-note {
@@ -412,123 +398,20 @@
         font-family: var(--mono); font-size: 11px; letter-spacing: 0.22em; color: var(--ink-soft);
       }
 
-      /* Vertical inscription along the right edge. */
-      .side-vertical {
-        position: fixed; right: clamp(16px, 2.6vw, 40px); top: 50%; z-index: 2;
-        transform: translateY(-50%);
-        writing-mode: vertical-rl;
-        font-family: var(--mincho); font-weight: 500; font-size: 15px; letter-spacing: 0.52em;
-        color: var(--ink-soft); user-select: none;
-      }
-      .side-vertical::after {
-        content: ''; display: block; width: 1px; height: 72px; margin: 22px auto 0;
-        background: linear-gradient(180deg, var(--shu), transparent);
-      }
 
-      footer {
-        position: relative; z-index: 2;
-        max-width: 1280px; margin: 0 auto;
-        padding: 0 clamp(28px, 5vw, 72px) 34px;
-        display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
-        font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; color: var(--ink-soft);
-      }
-
-      /* Muse the alpaca, peeking over the scroll frame. Inline SVG + CSS only:
-         breathing, blinking, ear twitches, an occasional head tilt; click for
-         a happy jump and a burst of sakura. Transform/opacity only, no CLS. */
-      .alpaca {
-        position: absolute; z-index: 3; left: 14px; top: -36px; width: 104px;
-        padding: 0; border: 0; background: none; cursor: pointer;
-        -webkit-tap-highlight-color: transparent;
-        transform-origin: 50% 94%;
-        animation: alpaca-breathe 3.8s ease-in-out infinite;
-        transition: scale 0.5s var(--spring-pop), filter 0.7s var(--ease);
-        filter: drop-shadow(0 10px 14px rgb(43 38 32 / 0.18));
-      }
-      .alpaca:hover { scale: 1.05; }
-      .alpaca:focus-visible { outline: 2px solid #3291ff; outline-offset: 4px; border-radius: 28px; }
-      :root[data-theme='dark'] .alpaca {
-        filter: drop-shadow(0 0 16px rgb(233 183 196 / 0.38)) drop-shadow(0 10px 14px rgb(0 0 0 / 0.45));
-      }
-      .alpaca svg { display: block; width: 100%; height: auto; overflow: visible; }
-      .alpaca .wool { fill: var(--alpaca-wool); stroke: var(--alpaca-line); stroke-width: 1.4; }
+      /* Alpaca detail/animation CSS rides in deferred.css; this stub
+         reserves its exact box so first paint is already correct. */
+      .alpaca { position: absolute; z-index: 3; left: 14px; top: -36px; width: 104px; padding: 0; cursor: pointer; background: none; }
+      .alpaca svg { width: 100%; height: auto; overflow: visible; }
+      .alpaca .wool { fill: var(--alpaca-wool); stroke: var(--alpaca-line); stroke-width: 1.2; }
       .alpaca .face { fill: var(--alpaca-face); }
       .alpaca .muzzle { fill: var(--alpaca-muzzle); }
+      .alpaca .cheek { fill: var(--sakura); opacity: 0.75; }
       .alpaca .ear-inner { fill: var(--alpaca-ear); }
       .alpaca .hoof { fill: var(--alpaca-hoof); }
       .alpaca .scarf { fill: var(--shu); }
-      .alpaca .wool, .alpaca .face, .alpaca .muzzle, .alpaca .scarf { transition: fill 0.7s var(--ease); }
-      .alpaca .cheek { fill: var(--sakura); opacity: 0.5; transition: opacity 0.4s var(--ease); }
-      .alpaca:hover .cheek, .alpaca.happy .cheek { opacity: 0.9; }
-      .alpaca-head {
-        transform-box: fill-box; transform-origin: 50% 80%;
-        animation: alpaca-tilt 11s ease-in-out infinite;
-        transition: rotate 0.55s var(--spring-pop);
-      }
-      .alpaca:hover .alpaca-head { rotate: -5deg; }
-      .alpaca .ear { transform-box: fill-box; transition: rotate 0.45s var(--spring-pop); }
-      .alpaca .ear-l { transform-origin: 80% 94%; animation: ear-twitch-l 7.3s ease-in-out infinite; }
-      .alpaca .ear-r { transform-origin: 20% 94%; animation: ear-twitch-r 9.1s ease-in-out infinite; }
-      .alpaca:hover .ear-l { rotate: -7deg; }
-      .alpaca:hover .ear-r { rotate: 7deg; }
-      .alpaca .eye {
-        transform-box: fill-box; transform-origin: center;
-        animation: alpaca-blink 4.8s ease-in-out infinite;
-        transition: opacity 0.15s var(--ease);
-      }
-      .alpaca .eye-happy, .alpaca .mouth-happy { opacity: 0; transition: opacity 0.15s var(--ease); }
-      .alpaca .mouth { transition: opacity 0.15s var(--ease); }
-      .alpaca.happy { animation: alpaca-jump 0.9s cubic-bezier(0.3, 0.7, 0.4, 1); }
-      .alpaca.happy .eye, .alpaca.happy .mouth { opacity: 0; }
-      .alpaca.happy .eye-happy, .alpaca.happy .mouth-happy { opacity: 1; }
+      .alpaca .eye-happy, .alpaca .mouth-happy { opacity: 0; }
       .burst { position: absolute; inset: 0; pointer-events: none; }
-      .burst-petal {
-        position: absolute; left: 50%; top: 24%; width: 11px; height: 11px;
-        border-radius: 90% 4px 90% 4px;
-        background: radial-gradient(circle at 30% 30%, #f6d3dc, #e9b7c4 70%);
-        opacity: 0; animation: burst-fly 0.95s var(--ease) forwards;
-      }
-      @keyframes alpaca-breathe {
-        0%, 100% { transform: translateY(0) scale(1); }
-        50% { transform: translateY(-3px) scale(1.012); }
-      }
-      @keyframes alpaca-jump {
-        0% { transform: translateY(0) scale(1, 1); }
-        25% { transform: translateY(2px) scale(1.06, 0.92); }
-        55% { transform: translateY(-18px) scale(0.97, 1.05) rotate(-3deg); }
-        78% { transform: translateY(0) scale(1.04, 0.95); }
-        100% { transform: translateY(0) scale(1, 1); }
-      }
-      @keyframes alpaca-tilt {
-        0%, 62%, 100% { transform: rotate(0deg); }
-        70% { transform: rotate(-4.5deg); }
-        82% { transform: rotate(3.5deg); }
-        92% { transform: rotate(0deg); }
-      }
-      @keyframes ear-twitch-l {
-        0%, 88%, 100% { transform: rotate(0deg); }
-        91% { transform: rotate(-10deg); }
-        94% { transform: rotate(4deg); }
-        97% { transform: rotate(0deg); }
-      }
-      @keyframes ear-twitch-r {
-        0%, 76%, 100% { transform: rotate(0deg); }
-        79% { transform: rotate(10deg); }
-        82% { transform: rotate(-4deg); }
-        85% { transform: rotate(0deg); }
-      }
-      @keyframes alpaca-blink {
-        0%, 92%, 100% { transform: scaleY(1); }
-        95% { transform: scaleY(0.08); }
-      }
-      @keyframes burst-fly {
-        0% { opacity: 0; transform: translate(-50%, -50%) rotate(0deg) scale(0.6); }
-        18% { opacity: 0.95; }
-        100% {
-          opacity: 0;
-          transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--rot)) scale(1);
-        }
-      }
 
       /* Calm entrance: blur + rise, staggered (taste archive).
          The portrait is the LCP element: it never starts invisible. */
@@ -645,7 +528,7 @@
               height="750"
               alt="桜非存 — 红帽少女肖像"
               fetchpriority="high"
-              decoding="async"
+              decoding="sync"
             />
           </picture>
           <span class="seal" aria-hidden="true">桜</span>
@@ -661,7 +544,7 @@
               <path id="sakura-petal" d="M0,0 Q3.2,-5.5 0,-10 Q-3.2,-5.5 0,0" />
             </defs>
             <!-- body wool, hooves gripping the frame's top edge -->
-            <path class="wool" d="M60.0,76.0 A11.6,11.6 0 0 1 75.0,80.0 A11.6,11.6 0 0 1 86.0,91.0 A11.6,11.6 0 0 1 90.0,106.0 A11.6,11.6 0 0 1 86.0,121.0 A11.6,11.6 0 0 1 75.0,132.0 A11.6,11.6 0 0 1 60.0,136.0 A11.6,11.6 0 0 1 45.0,132.0 A11.6,11.6 0 0 1 34.0,121.0 A11.6,11.6 0 0 1 30.0,106.0 A11.6,11.6 0 0 1 34.0,91.0 A11.6,11.6 0 0 1 45.0,80.0 A11.6,11.6 0 0 1 60.0,76.0 Z" />
+            <path class="wool" d="M60,76 A11.6,11.6 0 0 1 75,80 A11.6,11.6 0 0 1 86,91 A11.6,11.6 0 0 1 90,106 A11.6,11.6 0 0 1 86,121 A11.6,11.6 0 0 1 75,132 A11.6,11.6 0 0 1 60,136 A11.6,11.6 0 0 1 45,132 A11.6,11.6 0 0 1 34,121 A11.6,11.6 0 0 1 30,106 A11.6,11.6 0 0 1 34,91 A11.6,11.6 0 0 1 45,80 A11.6,11.6 0 0 1 60,76 Z" />
             <path class="scarf" d="M37,87 Q60,98 83,87 L83,96 Q60,107 37,96 Z" />
             <path class="scarf" d="M73,95 q11,3 10,17 l-10,3 q-3,-11 0,-20 Z" opacity="0.88" />
             <g class="alpaca-head">
@@ -673,7 +556,7 @@
                 <path class="wool" d="M83,38 Q96,13 86,3 Q73,9 72,31 Q78,40 83,38 Z" />
                 <path class="ear-inner" d="M83,32 Q89,16 85,10 Q78,15 78,29 Q81,34 83,32 Z" />
               </g>
-              <path class="wool" d="M60.0,19.0 A12.0,12.0 0 0 1 75.2,22.3 A11.8,11.8 0 0 1 87.4,31.4 A11.5,11.5 0 0 1 94.1,44.7 A11.4,11.4 0 0 1 94.1,59.3 A11.5,11.5 0 0 1 87.4,72.6 A11.8,11.8 0 0 1 75.2,81.7 A12.0,12.0 0 0 1 60.0,85.0 A12.0,12.0 0 0 1 44.8,81.7 A11.8,11.8 0 0 1 32.6,72.6 A11.5,11.5 0 0 1 25.9,59.3 A11.4,11.4 0 0 1 25.9,44.7 A11.5,11.5 0 0 1 32.6,31.4 A11.8,11.8 0 0 1 44.8,22.3 A12.0,12.0 0 0 1 60.0,19.0 Z" />
+              <path class="wool" d="M60,19 A12,12 0 0 1 75.2,22.3 A11.8,11.8 0 0 1 87.4,31.4 A11.5,11.5 0 0 1 94.1,44.7 A11.4,11.4 0 0 1 94.1,59.3 A11.5,11.5 0 0 1 87.4,72.6 A11.8,11.8 0 0 1 75.2,81.7 A12,12 0 0 1 60,85 A12,12 0 0 1 44.8,81.7 A11.8,11.8 0 0 1 32.6,72.6 A11.5,11.5 0 0 1 25.9,59.3 A11.4,11.4 0 0 1 25.9,44.7 A11.5,11.5 0 0 1 32.6,31.4 A11.8,11.8 0 0 1 44.8,22.3 A12,12 0 0 1 60,19 Z" />
               <ellipse class="face" cx="60" cy="60" rx="20" ry="18" />
               <circle class="wool" cx="44" cy="45" r="7" stroke="none" />
               <circle class="wool" cx="54" cy="41" r="8" stroke="none" />
@@ -719,15 +602,15 @@
         <div class="actions-wrap">
           <div class="actions-wash" aria-hidden="true"></div>
           <div class="actions" id="glass-actions">
-            <a class="pill" data-glass-host href="https://t.me/RealSakural" target="_blank" rel="noopener noreferrer">
+            <a class="pill" href="https://t.me/RealSakural" target="_blank" rel="noopener noreferrer">
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
               Telegram
             </a>
-            <a class="pill" data-glass-host href="https://x.com/shiseioko" target="_blank" rel="noopener noreferrer">
+            <a class="pill" href="https://x.com/shiseioko" target="_blank" rel="noopener noreferrer">
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>
               X
             </a>
-            <a class="pill" data-glass-host href="mailto:shiseioko@gmail.com">
+            <a class="pill" href="mailto:shiseioko@gmail.com">
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
               <span class="email-address">shiseioko@gmail.com</span>
               <span class="email-short">Email</span>
@@ -739,8 +622,9 @@
       </section>
     </main>
 
-    <!-- Chronicle CSS + Cormorant live below the fold: they never block
-         first paint. Fonts load via JS when the chronicle nears. -->
+    <!-- Chronicle CSS lives in its own file, fetched at print priority
+         and applied on arrival: below the fold, never in the first
+         flight. No-JS gets it (and Cormorant) via noscript. -->
     <style>
       /* 年表 — the chronicle. A hairline rail, vermilion points, generous ma. */
       .chronicle {
@@ -831,8 +715,10 @@
       .chronicle.reveal .entry:nth-child(5), .chronicle.reveal .entry:nth-child(5) .entry-dot { transition-delay: 0.28s; }
       .chronicle.reveal .in { opacity: 1; transform: none; }
       .chronicle.reveal .in .entry-dot { transform: scale(1); }
+
     </style>
-    <noscript><style>@font-face{font-family:'Cormorant Garamond Sub';src:url('fonts/cormorant-Medium.woff2') format('woff2');font-weight:500;font-display:swap}@font-face{font-family:'Cormorant Garamond Sub';src:url('fonts/cormorant-MediumItalic.woff2') format('woff2');font-weight:500;font-style:italic;font-display:swap}</style></noscript>
+    <link rel="stylesheet" href="deferred.css" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="deferred.css" /><style>@font-face{font-family:'Cormorant Garamond Sub';src:url('fonts/cormorant-Medium.woff2') format('woff2');font-weight:500;font-display:swap}@font-face{font-family:'Cormorant Garamond Sub';src:url('fonts/cormorant-MediumItalic.woff2') format('woff2');font-weight:500;font-style:italic;font-display:swap}</style></noscript>
 
     <section class="chronicle" aria-label="光辉的使用经历">
       <div class="chronicle-inner">

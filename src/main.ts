@@ -61,6 +61,13 @@ let cormorantLoaded = false
 function loadCormorant() {
   if (cormorantLoaded) return
   cormorantLoaded = true
+  // Even when the chronicle is in view (desktop), wait for idle so the
+  // 13KB never shares the wire/CPU with first paint.
+  if (document.readyState !== 'complete' && 'requestIdleCallback' in window) {
+    cormorantLoaded = false
+    requestIdleCallback(loadCormorant, { timeout: 3000 })
+    return
+  }
   if (!('FontFace' in window)) return
   for (const [style, file] of [
     ['normal', 'fonts/cormorant-Medium.woff2'],
@@ -87,7 +94,10 @@ if (chronicle && 'IntersectionObserver' in window) {
         fontIo.disconnect()
       }
     },
-    { rootMargin: '200px 0px' },
+    // 0px, not 200px: on mobile the chronicle sits just below the fold
+    // and a 200px margin fired during first paint, putting 13KB of
+    // Cormorant in contention with the LCP portrait.
+    { rootMargin: '0px' },
   )
   fontIo.observe(chronicle)
 } else {
@@ -125,9 +135,12 @@ for (const host of [document.getElementById('glass-actions'), document.querySele
 
 // Only after window load, so the glass chunk never competes with LCP.
 function schedule() {
+  const settle = () => document.documentElement.classList.add('settled')
   if ('requestIdleCallback' in window) {
+    requestIdleCallback(settle, { timeout: 2500 })
     requestIdleCallback(loadGlass, { timeout: 3000 })
   } else {
+    setTimeout(settle, 600)
     setTimeout(loadGlass, 900)
   }
 }

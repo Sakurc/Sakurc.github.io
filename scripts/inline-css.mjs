@@ -38,7 +38,10 @@ html = html.replace(/<style>([\s\S]*?)<\/style>/g, (_, css) => {
 // 2. Inline entry JS.
 const scriptRe = /<script type="module" crossorigin src="\.\/(assets\/index-[^"]+\.js)"><\/script>/
 const script = html.match(scriptRe)
-if (script) {
+// Capsule rule (2026-12-12): the entry module stays a separate
+// low-priority request so the HTML first flight stays minimal; module
+// scripts are deferred anyway and never block first paint.
+if (script && process.env.INLINE_ENTRY) {
   const jsPath = join(dist, script[1])
   let js = readFileSync(jsPath, 'utf8')
   // Inline the shared preload helper too: its separate request would
@@ -61,8 +64,11 @@ if (script) {
   html = html.replace(script[0], `<script type="module">${js}</script>`)
   rmSync(jsPath)
   console.log(`inlined entry JS: ${js.length} B raw`)
+} else if (script) {
+  html = html.replace(script[0], script[0].replace('<script ', '<script fetchpriority="low" '))
+  console.log('entry JS external, fetchpriority=low')
 } else {
-  console.log('WARNING: entry script tag not found, not inlined')
+  console.log('WARNING: entry script tag not found')
 }
 
 // 3. HTML minify outside script/style segments.

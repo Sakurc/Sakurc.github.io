@@ -1,12 +1,12 @@
 // Screenshots at desktop 1440 + mobile 390, console errors, and a check
-// that the glass buttons mounted (data-glass-host present) with right hrefs.
+// that the glass buttons mounted (data-glass-ready present) with right hrefs.
 import { chromium } from 'playwright-core'
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { extname, join } from 'node:path'
 import { mkdirSync } from 'node:fs'
 
-const dist = new URL('../dist/', import.meta.url).pathname
+const dist = process.env.DIST_DIR ?? new URL('../dist/', import.meta.url).pathname
 const outDir = new URL('../screenshots/', import.meta.url).pathname
 mkdirSync(outDir, { recursive: true })
 
@@ -45,10 +45,10 @@ for (const [name, viewport] of [
   page.on('pageerror', (err) => errors.push(String(err)))
   await page.goto(url, { waitUntil: 'load' })
   // Wait for the idle-loaded glass to mount, then let springs settle.
-  await page.waitForSelector('[data-glass-host]', { timeout: 8000 }).catch(() => {})
+  await page.waitForSelector('[data-glass-ready]', { timeout: 8000 }).catch(() => {})
   await page.waitForTimeout(1600)
   const links = await page.$$eval('#glass-actions a', (as) =>
-    as.map((a) => ({ href: a.href, text: a.textContent.trim(), glass: a.hasAttribute('data-glass-host') })),
+    as.map((a) => ({ href: a.href, text: a.textContent.trim(), glass: a.hasAttribute('data-glass-ready') })),
   )
   await page.screenshot({ path: join(outDir, `${name}.png`) })
   await page.screenshot({ path: join(outDir, `${name}-full.png`), fullPage: true })
