@@ -1,18 +1,37 @@
-# 桜非存 · ShiseiOko
+# 逝桜子 · sakurc.github.io
 
-我的个人页。日式古典审美（侘寂、幽玄、物哀、留白），按钮和开关用了
-液态玻璃效果（bilalgursen/liquid-glass）。页面先把文字和排版显示出来，
-玻璃效果随后加载，所以打开很快。
+A personal page built around washi paper, vermilion seal ink, and liquid glass — quiet on the surface, deliberate underneath.
 
-- 打开页面时先显示静态内容，玻璃效果等浏览器空闲了再加载，不拖慢首屏。
-- 肖像和头像用了体积更小的 AVIF/WebP 图片，并按屏幕大小准备了不同尺寸。
-  明朝体字体只保留页面用到的字，文件约 9 KB；年表用的英文字体
-  Cormorant Garamond 同样只保留用到的字（约 11–17 KB），因为它在页面下方，
-  不提前加载。
-- 页面上的羊驼 Muse 是手绘的矢量图加动画：会呼吸、眨眼、动耳朵、歪头；
-  点它会开心地跳一下，飘出樱花。年表像一把尺子，每五格有一道更长的朱红刻度。
-- 动画的手感参考了 dinggao.design 的做法：带弹性的缓动、开关滑块滑动时
-  会微微拉长、按下去沉得快松开时弹回来。
-- 构建：`npm run build` · 截图：`npm run shots` · 测速：`npm run perf`
+Live at [sakurc.github.io](https://sakurc.github.io/).
 
-在线地址：https://sakurc.github.io/
+![Homepage preview](assets/preview.png)
+
+## Features
+
+- **和紙と昼夜** — A washi-paper ground with falling sakura by day; at night the page settles into ink. One switch, two temperaments, the same composition.
+- **液態玻璃** — Contact buttons and the day/night switch are real liquid glass ([bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass)): refraction, dispersion, and a specular edge, melting under the finger rather than merely blurring what is behind them.
+- **Muse** — A hand-drawn alpaca in a vermilion scarf who breathes, blinks, and tilts her head. Tap her and she jumps, scattering a sakura petal.
+- **年表** — A chronicle of the last few years, set like a ruler: fine ticks, a longer vermilion mark every five, Cormorant Garamond against the Mincho text.
+
+## Architecture
+
+Static-first, progressively enhanced. The page is complete before any script runs; everything else arrives as refinement, never as a prerequisite.
+
+- **Static first** — Text, portrait, and layout ship as plain HTML and CSS, so the first paint is the page itself, not a loading state.
+- **Glass as enhancement** — The WebGL glass layer mounts when the browser is idle. Without it the buttons remain legible and usable; with it they gain refraction.
+- **Motion with restraint** — Animation follows spring easing in the spirit of dinggao.design: the switch thumb stretches as it slides, presses sink quickly and release with a bounce. Nothing moves without a reason.
+
+## Build
+
+```sh
+npm install
+npm run build   # production build
+npm run dev     # local development
+npm run shots    # desktop + mobile screenshots
+npm run perf     # load-performance measurement
+```
+
+## License
+
+- **Code** — The source code in this repository is available under the MIT License.
+- **Personal content** — The name, portrait, avatar, chronicle text, and other personal material are © 逝桜子, all rights reserved, and are not covered by the code license.
