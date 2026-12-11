@@ -142,7 +142,7 @@
           inset 1px 0 0 rgb(232 130 130 / 0.16), inset -1px 0 0 rgb(130 165 232 / 0.16),
           0 1px 2px rgb(0 0 0 / 0.3);
       }
-      :root[data-theme='dark'] .pill:hover { background: rgb(240 231 214 / 0.13); }
+      :root[data-theme='dark'] .pill:not([data-glass-ready]):hover { background: rgb(240 231 214 / 0.13); }
 
       /* Day/night toggle: frosted capsule, sun — glass switch — moon. */
       .theme-toggle {
@@ -328,14 +328,14 @@
         transition: transform 0.5s var(--spring-pop), background-color 0.7s var(--ease),
           border-color 0.7s var(--ease), color 0.7s var(--ease), box-shadow 0.5s var(--damp);
       }
-      .pill:hover {
+      .pill:not([data-glass-ready]):hover {
         background: rgb(255 255 255 / 0.75);
         transform: translateY(-1.5px);
         box-shadow:
           inset 1px 0 0 rgb(232 130 130 / 0.26), inset -1px 0 0 rgb(130 165 232 / 0.26),
           0 10px 22px -12px rgb(43 38 32 / 0.35);
       }
-      .pill:active { transform: translateY(0) scale(0.96); transition-duration: 0.12s; }
+      .pill:not([data-glass-ready]):active { transform: translateY(0) scale(0.96); transition-duration: 0.12s; }
       .pill svg { width: 18px; height: 18px; flex: none; }
       .email-short { display: none; }
       .actions-note {
