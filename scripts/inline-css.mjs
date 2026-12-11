@@ -19,8 +19,11 @@ let html = readFileSync(htmlPath, 'utf8')
 // 1. Critical CSS minify. (A stylesheet <link> should no longer exist —
 //    Tailwind rides with the lazy glass chunk. If one appears, inline it
 //    rather than block first paint on a request.)
+// Only a stray link in <head> counts; the chronicle stylesheet link
+// sits in <noscript> in the body on purpose and must stay a file.
+const headEnd = html.indexOf('</head>')
 const linkRe = /<link[^>]+rel="stylesheet"[^>]*href="([^"]+)"[^>]*>/
-const link = html.match(linkRe)
+const link = html.slice(0, headEnd).match(linkRe)
 if (link) {
   const cssPath = join(dist, link[1].replace(/^\.\//, ''))
   html = html.replace(link[0], `<style>${readFileSync(cssPath, 'utf8')}</style>`)
@@ -38,6 +41,17 @@ const script = html.match(scriptRe)
 if (script) {
   const jsPath = join(dist, script[1])
   let js = readFileSync(jsPath, 'utf8')
+  // Inline the shared preload helper too: its separate request would
+  // otherwise compete with the LCP portrait on the critical path.
+  // (The file stays in dist for the lazy glass chunk.)
+  const sharedRe = /import\{(\w+) as (\w+)\}from"\.\/(shared-[^"]+\.js)";?/
+  const shared = js.match(sharedRe)
+  if (shared) {
+    const sharedJs = readFileSync(join(dist, 'assets', shared[3]), 'utf8')
+      .replace(/export\{(\w+) as \w+\};?$/, 'return $1')
+    js = js.replace(shared[0], `const ${shared[2]}=(()=>{${sharedJs}})();`)
+    console.log(`inlined shared helper: ${sharedJs.length} B raw`)
+  }
   // Dynamic imports were relative to assets/; from the document they
   // need the assets/ prefix. Static imports would too (none expected).
   js = js

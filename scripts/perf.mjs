@@ -95,10 +95,11 @@ async function measure(ctx, label) {
   return { ...m, wire, wireToLcp }
 }
 
-for (const [name, viewport] of [
+const ALL = [
   ['desktop-1440', { width: 1440, height: 900 }],
   ['mobile-390', { width: 390, height: 844 }],
-]) {
+]
+for (const [name, viewport] of ALL.filter(([n]) => !process.env.VIEWPORT || n.startsWith(process.env.VIEWPORT))) {
   const fcps = [], lcps = [], clss = [], wires = []
   for (let i = 0; i < RUNS; i++) {
     const ctx = await browser.newContext({ viewport })

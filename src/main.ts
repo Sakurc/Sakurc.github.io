@@ -54,9 +54,45 @@ if (alpaca) {
   })
 }
 
+// Cormorant (chronicle Latin voice) loads only when the chronicle
+// nears the viewport — it never competes with the LCP portrait.
+// No-JS visitors get the @font-face from the <noscript> block instead.
+let cormorantLoaded = false
+function loadCormorant() {
+  if (cormorantLoaded) return
+  cormorantLoaded = true
+  if (!('FontFace' in window)) return
+  for (const [style, file] of [
+    ['normal', 'fonts/cormorant-Medium.woff2'],
+    ['italic', 'fonts/cormorant-MediumItalic.woff2'],
+  ] as const) {
+    const face = new FontFace('Cormorant Garamond Sub', `url(${file}) format('woff2')`, {
+      weight: '500',
+      style,
+      display: 'swap',
+    })
+    document.fonts.add(face)
+    void face.load().catch(() => {})
+  }
+}
+
 // Chronicle reveal on scroll. Armed by JS only, so no-JS and
 // reduced-motion visitors simply see the entries.
 const chronicle = document.querySelector('.chronicle')
+if (chronicle && 'IntersectionObserver' in window) {
+  const fontIo = new IntersectionObserver(
+    (entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        loadCormorant()
+        fontIo.disconnect()
+      }
+    },
+    { rootMargin: '200px 0px' },
+  )
+  fontIo.observe(chronicle)
+} else {
+  loadCormorant()
+}
 if (chronicle && !reducedMotion.matches && 'IntersectionObserver' in window) {
   chronicle.classList.add('reveal')
   const io = new IntersectionObserver(

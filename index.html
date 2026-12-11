@@ -48,22 +48,6 @@
         font-weight: 500;
         font-display: swap;
       }
-      /* Cormorant Garamond (OFL) subset to the chronicle's Latin glyphs —
-         the elegant Garamond voice for roles, orgs and dates. Below the
-         fold, so no preload: it never competes with the LCP portrait. */
-      @font-face {
-        font-family: 'Cormorant Garamond Sub';
-        src: url('fonts/cormorant-Medium.woff2') format('woff2');
-        font-weight: 500;
-        font-display: swap;
-      }
-      @font-face {
-        font-family: 'Cormorant Garamond Sub';
-        src: url('fonts/cormorant-MediumItalic.woff2') format('woff2');
-        font-weight: 500;
-        font-style: italic;
-        font-display: swap;
-      }
       :root {
         --ground: #f6f1e7;
         --ink: #2b2620;
@@ -540,96 +524,6 @@
         }
       }
 
-      /* 年表 — the chronicle. A hairline rail, vermilion points, generous ma. */
-      .chronicle {
-        position: relative; z-index: 2;
-        max-width: 1280px; margin: 0 auto;
-        padding: clamp(64px, 9vw, 112px) clamp(28px, 5vw, 72px) clamp(32px, 5vw, 56px);
-      }
-      .chronicle-inner { max-width: 700px; margin: 0 auto; }
-      .chronicle-head { margin-bottom: clamp(36px, 5vw, 54px); }
-      .chronicle-title {
-        margin: 0; font-family: var(--mincho); font-weight: 500;
-        font-size: clamp(42px, 5.4vw, 58px); line-height: 1.1; letter-spacing: 0.14em;
-      }
-      .chronicle-head .eyebrow {
-        font-family: var(--garamond); font-weight: 500; font-size: 15px;
-        letter-spacing: 0.38em; font-feature-settings: 'smcp';
-      }
-      .chronicle-sub {
-        margin: 16px 0 0;
-        font-family: 'Shippori Mincho Sub', 'Songti SC', 'STSong', 'Noto Serif SC', serif;
-        font-weight: 500; font-size: 13.5px; letter-spacing: 0.42em; color: var(--ink-soft);
-      }
-      .timeline { position: relative; list-style: none; margin: 0; padding: 0; }
-      .timeline::before {
-        content: ''; position: absolute; left: 13px; top: 16px; bottom: 16px; width: 1px;
-        background: linear-gradient(180deg, transparent, var(--line) 7%, var(--line) 93%, transparent);
-      }
-      /* Instrument ticks along the rail: minor every 28px, and every fifth
-         longer and vermilion — the damped dial's 逢5加长加亮, in washi ink. */
-      .timeline::after {
-        content: ''; position: absolute; left: 13px; top: 16px; bottom: 16px; width: 9px;
-        background:
-          repeating-linear-gradient(180deg, var(--tick-major) 0 1px, transparent 1px 140px) 0 0 / 9px 140px repeat-y,
-          repeating-linear-gradient(180deg, var(--tick) 0 1px, transparent 1px 28px) 0 0 / 5px 28px repeat-y;
-      }
-      .entry { position: relative; padding: 26px 0 26px 58px; }
-      .entry-dot {
-        position: absolute; left: 0; top: 33px; width: 27px; height: 27px;
-        display: grid; place-items: center;
-      }
-      .entry-dot::before {
-        content: ''; width: 9px; height: 9px; border-radius: 50%;
-        border: 1.5px solid var(--shu); background: var(--ground);
-        transition: background-color 0.7s var(--ease), border-color 0.7s var(--ease);
-      }
-      .entry--muse .entry-dot {
-        top: 24px; border: 1px solid var(--shu); border-radius: 50%;
-        background: radial-gradient(circle at 50% 32%, rgb(233 183 196 / 0.5), transparent 72%), var(--ground);
-        transition: background-color 0.7s var(--ease);
-      }
-      .entry--muse .entry-dot::before { content: none; }
-      .entry--muse .entry-dot svg { width: 23px; height: 23px; display: block; }
-      .mini-wool { fill: var(--alpaca-wool); }
-      .mini-face { fill: var(--alpaca-face); }
-      /* Chronicle Latin voice: Cormorant Garamond — Medium role titles,
-         italic org names, lining figures for the dates, with
-         Mincho carrying the CJK. Cormorant's x-height is small, so sizes
-         run larger than the Mincho they replace. */
-      .entry-period {
-        margin: 0; font-family: 'Cormorant Garamond Sub', var(--mincho);
-        font-weight: 500; font-size: 17px; line-height: 1.35;
-        letter-spacing: 0.06em; font-feature-settings: 'lnum';
-        color: var(--ink-soft);
-      }
-      .entry-line { margin: 5px 0 0; display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
-      .entry-role {
-        margin: 0; font-family: var(--garamond); font-weight: 500;
-        font-size: clamp(29px, 3.2vw, 34px); line-height: 1.12; letter-spacing: 0.01em;
-      }
-      .entry-org {
-        margin: 0; font-family: var(--garamond); font-style: italic; font-weight: 500;
-        font-size: clamp(19px, 2.2vw, 21px); letter-spacing: 0.01em; color: var(--ink-soft);
-      }
-      .entry--muse .entry-org { color: var(--shu); }
-      /* Scroll reveal, armed by JS only — no-JS and reduced-motion stay visible.
-         Entries settle with spring weight; the rail point pops like a detent. */
-      .chronicle.reveal .chronicle-head, .chronicle.reveal .entry {
-        opacity: 0; transform: translateY(24px);
-        transition: opacity 0.8s var(--damp), transform 0.95s var(--spring-soft);
-      }
-      .chronicle.reveal .entry-dot {
-        transform: scale(0.4);
-        transition: transform 0.7s var(--spring-pop);
-      }
-      .chronicle.reveal .entry:nth-child(2), .chronicle.reveal .entry:nth-child(2) .entry-dot { transition-delay: 0.07s; }
-      .chronicle.reveal .entry:nth-child(3), .chronicle.reveal .entry:nth-child(3) .entry-dot { transition-delay: 0.14s; }
-      .chronicle.reveal .entry:nth-child(4), .chronicle.reveal .entry:nth-child(4) .entry-dot { transition-delay: 0.21s; }
-      .chronicle.reveal .entry:nth-child(5), .chronicle.reveal .entry:nth-child(5) .entry-dot { transition-delay: 0.28s; }
-      .chronicle.reveal .in { opacity: 1; transform: none; }
-      .chronicle.reveal .in .entry-dot { transform: scale(1); }
-
       /* Calm entrance: blur + rise, staggered (taste archive).
          The portrait is the LCP element: it never starts invisible. */
       .rise { animation: rise-in 1.05s var(--spring-soft) both; }
@@ -838,6 +732,101 @@
         <p class="byline">署名&nbsp;&nbsp;<b>逝桜子</b></p>
       </section>
     </main>
+
+    <!-- Chronicle CSS + Cormorant live below the fold: they never block
+         first paint. Fonts load via JS when the chronicle nears. -->
+    <style>
+      /* 年表 — the chronicle. A hairline rail, vermilion points, generous ma. */
+      .chronicle {
+        position: relative; z-index: 2;
+        max-width: 1280px; margin: 0 auto;
+        padding: clamp(64px, 9vw, 112px) clamp(28px, 5vw, 72px) clamp(32px, 5vw, 56px);
+      }
+      .chronicle-inner { max-width: 700px; margin: 0 auto; }
+      .chronicle-head { margin-bottom: clamp(36px, 5vw, 54px); }
+      .chronicle-title {
+        margin: 0; font-family: var(--mincho); font-weight: 500;
+        font-size: clamp(42px, 5.4vw, 58px); line-height: 1.1; letter-spacing: 0.14em;
+      }
+      .chronicle-head .eyebrow {
+        font-family: var(--garamond); font-weight: 500; font-size: 15px;
+        letter-spacing: 0.38em; font-feature-settings: 'smcp';
+      }
+      .chronicle-sub {
+        margin: 16px 0 0;
+        font-family: 'Shippori Mincho Sub', 'Songti SC', 'STSong', 'Noto Serif SC', serif;
+        font-weight: 500; font-size: 13.5px; letter-spacing: 0.42em; color: var(--ink-soft);
+      }
+      .timeline { position: relative; list-style: none; margin: 0; padding: 0; }
+      .timeline::before {
+        content: ''; position: absolute; left: 13px; top: 16px; bottom: 16px; width: 1px;
+        background: linear-gradient(180deg, transparent, var(--line) 7%, var(--line) 93%, transparent);
+      }
+      /* Instrument ticks along the rail: minor every 28px, and every fifth
+         longer and vermilion — the damped dial's 逢5加长加亮, in washi ink. */
+      .timeline::after {
+        content: ''; position: absolute; left: 13px; top: 16px; bottom: 16px; width: 9px;
+        background:
+          repeating-linear-gradient(180deg, var(--tick-major) 0 1px, transparent 1px 140px) 0 0 / 9px 140px repeat-y,
+          repeating-linear-gradient(180deg, var(--tick) 0 1px, transparent 1px 28px) 0 0 / 5px 28px repeat-y;
+      }
+      .entry { position: relative; padding: 26px 0 26px 58px; }
+      .entry-dot {
+        position: absolute; left: 0; top: 33px; width: 27px; height: 27px;
+        display: grid; place-items: center;
+      }
+      .entry-dot::before {
+        content: ''; width: 9px; height: 9px; border-radius: 50%;
+        border: 1.5px solid var(--shu); background: var(--ground);
+        transition: background-color 0.7s var(--ease), border-color 0.7s var(--ease);
+      }
+      .entry--muse .entry-dot {
+        top: 24px; border: 1px solid var(--shu); border-radius: 50%;
+        background: radial-gradient(circle at 50% 32%, rgb(233 183 196 / 0.5), transparent 72%), var(--ground);
+        transition: background-color 0.7s var(--ease);
+      }
+      .entry--muse .entry-dot::before { content: none; }
+      .entry--muse .entry-dot svg { width: 23px; height: 23px; display: block; }
+      .mini-wool { fill: var(--alpaca-wool); }
+      .mini-face { fill: var(--alpaca-face); }
+      /* Chronicle Latin voice: Cormorant Garamond — Medium role titles,
+         italic org names, lining figures for the dates, with
+         Mincho carrying the CJK. Cormorant's x-height is small, so sizes
+         run larger than the Mincho they replace. */
+      .entry-period {
+        margin: 0; font-family: 'Cormorant Garamond Sub', var(--mincho);
+        font-weight: 500; font-size: 17px; line-height: 1.35;
+        letter-spacing: 0.06em; font-feature-settings: 'lnum';
+        color: var(--ink-soft);
+      }
+      .entry-line { margin: 5px 0 0; display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+      .entry-role {
+        margin: 0; font-family: var(--garamond); font-weight: 500;
+        font-size: clamp(29px, 3.2vw, 34px); line-height: 1.12; letter-spacing: 0.01em;
+      }
+      .entry-org {
+        margin: 0; font-family: var(--garamond); font-style: italic; font-weight: 500;
+        font-size: clamp(19px, 2.2vw, 21px); letter-spacing: 0.01em; color: var(--ink-soft);
+      }
+      .entry--muse .entry-org { color: var(--shu); }
+      /* Scroll reveal, armed by JS only — no-JS and reduced-motion stay visible.
+         Entries settle with spring weight; the rail point pops like a detent. */
+      .chronicle.reveal .chronicle-head, .chronicle.reveal .entry {
+        opacity: 0; transform: translateY(24px);
+        transition: opacity 0.8s var(--damp), transform 0.95s var(--spring-soft);
+      }
+      .chronicle.reveal .entry-dot {
+        transform: scale(0.4);
+        transition: transform 0.7s var(--spring-pop);
+      }
+      .chronicle.reveal .entry:nth-child(2), .chronicle.reveal .entry:nth-child(2) .entry-dot { transition-delay: 0.07s; }
+      .chronicle.reveal .entry:nth-child(3), .chronicle.reveal .entry:nth-child(3) .entry-dot { transition-delay: 0.14s; }
+      .chronicle.reveal .entry:nth-child(4), .chronicle.reveal .entry:nth-child(4) .entry-dot { transition-delay: 0.21s; }
+      .chronicle.reveal .entry:nth-child(5), .chronicle.reveal .entry:nth-child(5) .entry-dot { transition-delay: 0.28s; }
+      .chronicle.reveal .in { opacity: 1; transform: none; }
+      .chronicle.reveal .in .entry-dot { transform: scale(1); }
+    </style>
+    <noscript><style>@font-face{font-family:'Cormorant Garamond Sub';src:url('fonts/cormorant-Medium.woff2') format('woff2');font-weight:500;font-display:swap}@font-face{font-family:'Cormorant Garamond Sub';src:url('fonts/cormorant-MediumItalic.woff2') format('woff2');font-weight:500;font-style:italic;font-display:swap}</style></noscript>
 
     <section class="chronicle" aria-label="光辉的使用经历">
       <div class="chronicle-inner">

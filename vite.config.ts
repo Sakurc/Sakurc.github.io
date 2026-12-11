@@ -7,7 +7,15 @@ export default defineConfig({
   base: './',
   plugins: [react(), tailwindcss()],
   resolve: {
-    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+    alias: {
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
+      // The glass components are copied verbatim; only the runtime
+      // shrinks. Preact/compat provides createRoot/createPortal/hooks
+      // at a fraction of React DOM's wire size.
+      react: 'preact/compat',
+      'react-dom': 'preact/compat',
+      'react-dom/client': 'preact/compat/client',
+    },
   },
   build: {
     // The static shell paints first; React + the glass engine arrive as a
