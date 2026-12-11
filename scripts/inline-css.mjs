@@ -36,7 +36,7 @@ html = html.replace(/<style>([\s\S]*?)<\/style>/g, (_, css) => {
 })
 
 // 2. Inline entry JS.
-const scriptRe = /<script type="module" crossorigin src="\.\/(assets\/index-[^"]+\.js)"><\/script>/
+const scriptRe = /<script type="module" crossorigin src="\.\/(assets\/(?:main|index)-[^"]+\.js)"><\/script>/
 const script = html.match(scriptRe)
 // Capsule rule (2026-12-12): the entry module stays a separate
 // low-priority request so the HTML first flight stays minimal; module
@@ -118,12 +118,15 @@ self.addEventListener('fetch', (e) => {
   const { request } = e
   if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return
   if (request.mode === 'navigate') {
-    // Stale-while-revalidate: instant paint from cache, fresh copy next time.
+    // Stale-while-revalidate per page (homepage + notes/*): instant paint
+    // from cache, fresh copy next time. Directory URLs map to index.html.
+    const path = new URL(request.url).pathname.replace(/^\\//, '')
+    const key = './' + (path === '' || path.endsWith('/') ? path + 'index.html' : path)
     e.respondWith(
       caches.open(CACHE).then(async (cache) => {
-        const cached = await cache.match('./index.html')
+        const cached = await cache.match(key)
         const network = fetch(request)
-          .then((res) => { if (res.ok) cache.put('./index.html', res.clone()); return res })
+          .then((res) => { if (res.ok) cache.put(key, res.clone()); return res })
           .catch(() => cached)
         return cached ?? network
       }),
