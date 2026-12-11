@@ -4,7 +4,7 @@
 // Needs @ui-sdk/core and @ui-sdk/react.
 
 import { Switch as SwitchControl } from '@ui-sdk/react/switch'
-import { useId, useRef, type PointerEvent } from 'react'
+import { useId, useRef, type PointerEvent, type ReactNode } from 'react'
 
 import { drawTrack, scaleOptics } from './glass/draw'
 import { PRESS, pressedLens, saturate, sliderOptics, stepSpring, type Spring } from './glass/physics'
@@ -15,6 +15,8 @@ export type SwitchProps = {
   checked?: boolean
   onChange?: (checked: boolean) => void
   label?: string
+  ariaLabel?: string
+  children?: ReactNode
   description?: string
   theme?: Theme
   /** Colour of the track while on: a hex, rgb() or named colour, not a CSS variable. Defaults to the kit's blue. */
@@ -43,6 +45,8 @@ export function Switch({
   checked = false,
   onChange,
   label = 'Notifications',
+  ariaLabel,
+  children,
   description,
   theme,
   color,
@@ -160,6 +164,7 @@ export function Switch({
   const control = (
     <SwitchControl
       id={id}
+      aria-label={ariaLabel}
       checked={on}
       // Pointer presses toggle on pointerup; keyboard and label clicks only arrive here.
       onCheckedChange={(next, details) => {
@@ -176,6 +181,7 @@ export function Switch({
       className={`relative shrink-0 cursor-pointer touch-none rounded-full disabled:cursor-not-allowed disabled:opacity-40 ${focusRing}`}
       style={{ width: w, height: h }}
     >
+      {children}
       <canvas
         ref={canvasRef}
         aria-hidden="true"

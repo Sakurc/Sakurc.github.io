@@ -13,6 +13,7 @@ export function applyTheme(theme: ThemeName, save = true) {
   document
     .querySelector('meta[name="theme-color"]')
     ?.setAttribute('content', theme === 'dark' ? '#171410' : '#f6f1e7')
+  document.querySelector('.switch-fallback')?.setAttribute('aria-checked', String(theme === 'dark'))
   if (save) {
     try {
       localStorage.setItem(KEY, theme)
