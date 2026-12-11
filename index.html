@@ -221,9 +221,6 @@
          backdrop blurs join on idle via .settled (main.ts), fading in
          over the entrance. Settled look is unchanged. */
       html:not(.settled) .grain { opacity: 0; }
-      html:not(.settled) .pill, html:not(.settled) .theme-toggle {
-        backdrop-filter: none; -webkit-backdrop-filter: none;
-      }
       html:not(.settled) .petal { animation-play-state: paused; opacity: 0; }
       .grain {
         position: fixed;
@@ -331,22 +328,14 @@
         transition: transform 0.5s var(--spring-pop), background-color 0.7s var(--ease),
           border-color 0.7s var(--ease), color 0.7s var(--ease), box-shadow 0.5s var(--damp);
       }
-      .pill:not([data-glass-ready]):hover {
+      .pill:hover {
         background: rgb(255 255 255 / 0.75);
         transform: translateY(-1.5px);
         box-shadow:
           inset 1px 0 0 rgb(232 130 130 / 0.26), inset -1px 0 0 rgb(130 165 232 / 0.26),
           0 10px 22px -12px rgb(43 38 32 / 0.35);
       }
-      .pill:not([data-glass-ready]):active { transform: translateY(0) scale(0.96); transition-duration: 0.12s; }
-      /* Native WebGL2 glass (src/glass.ts) has drawn: its canvas is the
-         body now; CSS frost steps aside, shadow + motion stay. */
-      .pill[data-glass-ready] {
-        background: transparent; border-color: transparent;
-        backdrop-filter: none; -webkit-backdrop-filter: none;
-      }
-      .pill[data-glass-ready]:hover { transform: translateY(-1.5px); }
-      .pill[data-glass-ready]:active { transform: translateY(0) scale(0.96); transition-duration: 0.12s; }
+      .pill:active { transform: translateY(0) scale(0.96); transition-duration: 0.12s; }
       .pill svg { width: 18px; height: 18px; flex: none; }
       .email-short { display: none; }
       .actions-note {
@@ -602,15 +591,15 @@
         <div class="actions-wrap">
           <div class="actions-wash" aria-hidden="true"></div>
           <div class="actions" id="glass-actions">
-            <a class="pill" href="https://t.me/RealSakural" target="_blank" rel="noopener noreferrer">
+            <a class="pill" data-glass-host href="https://t.me/RealSakural" target="_blank" rel="noopener noreferrer">
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
               Telegram
             </a>
-            <a class="pill" href="https://x.com/shiseioko" target="_blank" rel="noopener noreferrer">
+            <a class="pill" data-glass-host href="https://x.com/shiseioko" target="_blank" rel="noopener noreferrer">
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>
               X
             </a>
-            <a class="pill" href="mailto:shiseioko@gmail.com">
+            <a class="pill" data-glass-host href="mailto:shiseioko@gmail.com">
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
               <span class="email-address">shiseioko@gmail.com</span>
               <span class="email-short">Email</span>
