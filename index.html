@@ -105,7 +105,7 @@
       }
       ::selection { background: rgb(233 183 196 / 0.45); color: var(--ink); }
       html { scrollbar-width: thin; scrollbar-color: rgb(199 62 44 / 0.45) var(--ground); }
-      .handle, .tagline, .byline, .entry-role, .entry-org { overflow-wrap: anywhere; }
+      .handle, .tagline, .entry-role, .entry-org { overflow-wrap: anywhere; }
       .skip-link { position: fixed; z-index: 100; top: 16px; left: 16px; min-height: 44px; padding: 10px 16px; border: 1px solid var(--shu); border-radius: 999px; background: var(--ground); color: var(--ink); transform: translateY(-200%); }
       .skip-link:focus { transform: none; }
 
@@ -123,7 +123,7 @@
         --tick: rgb(240 231 214 / 0.13);
         --tick-major: rgb(216 74 53 / 0.4);
       }
-      body, .eyebrow, .name, .handle, .tagline, .actions-note, .byline, .byline b,
+      body, .eyebrow, .name, .handle, .tagline,
       .figure figcaption, footer, .side-vertical, .frame, .avatar, .theme-toggle,
       .chronicle-title, .chronicle-sub, .entry-period, .entry-role, .entry-org {
         transition: color 0.7s var(--ease), background-color 0.7s var(--ease),
@@ -338,18 +338,6 @@
       .pill:not([data-glass-ready]):active { transform: translateY(0) scale(0.96); transition-duration: 0.12s; }
       .pill svg { width: 18px; height: 18px; flex: none; }
       .email-short { display: none; }
-      .actions-note {
-        margin: 16px 0 0;
-        font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; color: var(--ink-soft);
-        overflow-wrap: anywhere;
-      }
-      .byline {
-        margin: 40px 0 0; padding-top: 20px; border-top: 1px solid var(--line);
-        max-width: 420px;
-        font-family: var(--mincho); font-weight: 500; font-size: 14px; letter-spacing: 0.22em; color: var(--ink-soft);
-      }
-      .byline b { font-weight: 500; color: var(--ink); }
-
       /* Portrait as a mounted hanging scroll: paper mount, hairlines, offset echo line. */
       .frame {
         position: relative;
@@ -457,8 +445,6 @@
         .actions { gap: 10px; }
         .email-address { display: none; }
         .email-short { display: inline; }
-        .actions-note { margin-top: 12px; }
-        .byline { margin-top: 24px; padding-top: 12px; }
       }
       @media (max-width: 360px) {
         .actions { gap: 8px; }
@@ -607,9 +593,7 @@
               博客
             </a>
           </div>
-          <p class="actions-note">t.me/RealSakural&nbsp;&nbsp;·&nbsp;&nbsp;x.com/shiseioko&nbsp;&nbsp;·&nbsp;&nbsp;sakurc.github.io/blog</p>
         </div>
-        <p class="byline">署名&nbsp;&nbsp;<b>逝桜子</b></p>
       </section>
     </main>
 
