@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>桜非存 · ShiseiOko</title>
     <meta name="description" content="进入混沌时代 — 桜非存 (@ShiseiOko) 的个人页面。Telegram @RealSakural · X @ShiseiOko · shiseioko@gmail.com" />
-    <meta name="theme-color" id="theme-color" content="#f6f1e7" />
+    <meta name="theme-color" id="theme-color" content="#f8f8f6" />
     <!-- Theme before first paint: saved choice wins, else the system. No flash. -->
     <script>
       ;(function () {
@@ -15,7 +15,7 @@
             t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
           document.documentElement.dataset.theme = t
           document.documentElement.style.colorScheme = t
-          if (t === 'dark') document.getElementById('theme-color').content = '#171410'
+          if (t === 'dark') document.getElementById('theme-color').content = '#151413'
         } catch (e) {
           document.documentElement.dataset.theme = 'light'
         }
@@ -49,11 +49,11 @@
         font-display: swap;
       }
       :root {
-        --ground: #f6f1e7;
-        --ink: #2b2620;
-        --ink-soft: #756a5c;
-        --line: rgb(43 38 32 / 0.16);
-        --shu: #c73e2c;
+        --ground: #f8f8f6;
+        --ink: #2e2c29;
+        --ink-soft: #6f6a61;
+        --line: rgb(46 44 41 / 0.10);
+        --shu: #b83b3b;
         --sakura: #e9b7c4;
         --mincho: 'Shippori Mincho Sub', 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', 'Songti SC', serif;
         --garamond: 'Cormorant Garamond Sub', 'EB Garamond', Garamond, 'Times New Roman', serif;
@@ -103,15 +103,19 @@
         text-rendering: optimizeLegibility;
         overflow-x: hidden;
       }
-      ::selection { background: rgb(201 111 138 / 0.35); }
+      ::selection { background: rgb(233 183 196 / 0.45); color: var(--ink); }
+      html { scrollbar-width: thin; scrollbar-color: rgb(199 62 44 / 0.45) var(--ground); }
+      .handle, .tagline, .byline, .entry-role, .entry-org { overflow-wrap: anywhere; }
+      .skip-link { position: fixed; z-index: 100; top: 16px; left: 16px; min-height: 44px; padding: 10px 16px; border: 1px solid var(--shu); border-radius: 999px; background: var(--ground); color: var(--ink); transform: translateY(-200%); }
+      .skip-link:focus { transform: none; }
 
       /* 墨夜 — ink night. Same layout, ink ground, washi-white text, vermilion kept. */
       :root[data-theme='dark'] {
-        --ground: #171410;
-        --ink: #f0e7d6;
+        --ground: #151413;
+        --ink: #e8e4dc;
         --ink-soft: #a79b87;
-        --line: rgb(240 231 214 / 0.16);
-        --shu: #d84a35;
+        --line: rgb(232 228 220 / 0.12);
+        --shu: #e06565;
         /* On ink the wool catches a little moonlight. */
         --alpaca-wool: #ecdcbc;
         --alpaca-face: #f8eed8;
@@ -185,7 +189,7 @@
       }
       #theme-switch button:has(canvas[data-glass-painted]) .knob,
       #theme-switch canvas:not([data-glass-painted]) { visibility: hidden; }
-      #theme-switch button:focus-visible, .pill:focus-visible { outline: 2px solid #3291ff; outline-offset: 3px; }
+      #theme-switch button:focus-visible, .pill:focus-visible { outline: 2px solid var(--shu); outline-offset: 3px; }
       [data-theme='dark'] #theme-switch button:not(:has(canvas[data-glass-painted])) { background: var(--shu); }
       [data-theme='dark'] #theme-switch .knob { transform: translateX(22px); }
 
@@ -199,22 +203,18 @@
         inset: 0;
         z-index: -2;
         background:
-          radial-gradient(880px 560px at 12% 88%, rgb(233 183 196 / 0.34), transparent 64%),
-          radial-gradient(760px 520px at 92% 6%, rgb(199 62 44 / 0.07), transparent 60%),
-          radial-gradient(1000px 700px at 78% 96%, rgb(214 196 164 / 0.35), transparent 66%),
-          linear-gradient(115deg, transparent 40%, rgb(255 253 247 / 0.45) 50%, transparent 60%),
-          linear-gradient(135deg, #fbf7ee 0%, #f6f1e9 36%, #f0e6d2 70%, #ebdec4 100%);
+          radial-gradient(880px 560px at 12% 88%, rgb(233 183 196 / 0.17), transparent 64%),
+          radial-gradient(760px 520px at 92% 6%, rgb(184 59 59 / 0.035), transparent 60%),
+          linear-gradient(135deg, #fdfdfc 0%, #f8f8f6 55%, #f1f1ef 100%);
       }
       /* Night ground crossfades over the day ground — gradients can't tween. */
       .ground::after {
         content: ''; position: absolute; inset: 0; opacity: 0;
         transition: opacity 0.9s var(--ease);
         background:
-          radial-gradient(880px 560px at 12% 88%, rgb(201 111 138 / 0.2), transparent 64%),
-          radial-gradient(760px 520px at 92% 6%, rgb(216 74 53 / 0.1), transparent 60%),
-          radial-gradient(1000px 700px at 78% 96%, rgb(233 183 196 / 0.1), transparent 66%),
-          linear-gradient(115deg, transparent 40%, rgb(157 140 122 / 0.08) 50%, transparent 60%),
-          linear-gradient(135deg, #26201a 0%, #1c1712 38%, #15120e 72%, #0f0d0a 100%);
+          radial-gradient(880px 560px at 12% 88%, rgb(233 183 196 / 0.06), transparent 64%),
+          radial-gradient(760px 520px at 92% 6%, rgb(224 101 101 / 0.025), transparent 60%),
+          linear-gradient(135deg, #1e1c1a 0%, #151413 60%, #121110 100%);
       }
       :root[data-theme='dark'] .ground::after { opacity: 1; }
       /* First frame stays cheap: grain (full-screen blend) and the CSS
@@ -237,7 +237,7 @@
          page (cover styles #8 东方式极简 / #98 纸鹤光影 — rice paper,
          fine type, big whitespace, a single ruled edge). */
       .cover-frame {
-        position: fixed; inset: 12px; z-index: 1; pointer-events: none;
+        position: fixed; inset: 16px; z-index: 1; pointer-events: none;
         border: 1px solid var(--line);
         transition: border-color 0.7s var(--ease);
       }
@@ -248,7 +248,7 @@
       .petals { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
       .petal { position: absolute; top: -4vh; opacity: 0; }
       .side-vertical { position: fixed; right: clamp(16px, 2.6vw, 40px); top: 50%; z-index: 2; transform: translateY(-50%); writing-mode: vertical-rl; font-family: var(--mincho); font-weight: 500; font-size: 15px; letter-spacing: 0.52em; color: var(--ink-soft); user-select: none; }
-      @media (max-width: 959px) { .side-vertical { display: none; } }
+      @media (max-width: 1199px) { .side-vertical { display: none; } }
       .stage {
         --stage-padding: clamp(28px, 5vw, 72px);
         position: relative;
@@ -303,14 +303,14 @@
         position: absolute; inset: -110px -130px -100px -110px; z-index: -1; pointer-events: none;
         transition: background 0.9s var(--ease);
         background:
-          radial-gradient(420px 240px at 26% 52%, rgb(233 183 196 / 0.44), transparent 62%),
-          radial-gradient(380px 220px at 66% 42%, rgb(246 211 220 / 0.48), transparent 64%);
+          radial-gradient(420px 240px at 26% 52%, rgb(233 183 196 / 0.22), transparent 62%),
+          radial-gradient(380px 220px at 66% 42%, rgb(246 211 220 / 0.24), transparent 64%);
       }
       /* On ink the wash deepens to rose so the clear glass still has colour to bend. */
       :root[data-theme='dark'] .actions-wash {
         background:
-          radial-gradient(420px 240px at 26% 52%, rgb(201 111 138 / 0.34), transparent 62%),
-          radial-gradient(380px 220px at 66% 42%, rgb(233 183 196 / 0.22), transparent 64%);
+          radial-gradient(420px 240px at 26% 52%, rgb(201 111 138 / 0.17), transparent 62%),
+          radial-gradient(380px 220px at 66% 42%, rgb(233 183 196 / 0.11), transparent 64%);
       }
       .actions { display: flex; flex-wrap: wrap; gap: 12px; min-height: 48px; }
       /* The links keep their sizing and focus when the glass layer attaches. */
@@ -354,7 +354,7 @@
       .frame {
         position: relative;
         padding: clamp(12px, 1.6vw, 20px);
-        background: #fbf8f1;
+        background: #fdfdfc;
         border: 1px solid var(--line);
         box-shadow: 0 24px 60px -32px rgb(43 38 32 / 0.35), 0 2px 6px rgb(43 38 32 / 0.05);
       }
@@ -390,7 +390,7 @@
 
       /* Alpaca detail/animation CSS rides in deferred.css; this stub
          reserves its exact box so first paint is already correct. */
-      .alpaca { position: absolute; z-index: 3; left: 14px; top: -36px; width: 104px; padding: 0; cursor: pointer; background: none; }
+      .alpaca { position: absolute; z-index: 3; left: 18px; top: -25px; width: 72px; opacity: 0.92; padding: 0; cursor: pointer; background: none; }
       .alpaca svg { width: 100%; height: auto; overflow: visible; }
       .alpaca .wool { fill: var(--alpaca-wool); stroke: var(--alpaca-line); stroke-width: 1.2; }
       .alpaca .face { fill: var(--alpaca-face); }
@@ -436,8 +436,8 @@
         }
         .figure { width: min(390px, 78vw); }
         .avatar { left: -14px; bottom: 26px; width: 86px; height: 86px; }
-        .alpaca { width: 78px; top: -33px; left: 8px; }
-        .entry { padding-left: 50px; }
+        .alpaca { width: 56px; top: -20px; left: 12px; }
+        .entry { padding-left: 44px; }
         .side-vertical { display: none; }
         .name { font-size: clamp(68px, 19vw, 96px); }
         .actions-wrap { margin-top: 8px; }
@@ -451,7 +451,7 @@
         .handle { margin-top: 14px; }
         .tagline { margin-top: 22px; }
         .figure figcaption { margin-top: 12px; }
-        .alpaca { top: -25px; }
+        .alpaca { top: -20px; }
         .frame::after { transform: translate(12px, 12px); }
         .actions-wrap { margin-top: 0; }
         .actions { gap: 10px; }
@@ -468,15 +468,13 @@
     </style>
   </head>
   <body>
+    <a class="skip-link" href="#main-content">跳到主要内容</a>
     <div class="ground" aria-hidden="true"></div>
     <div class="cover-frame" aria-hidden="true"></div>
     <div class="petals" aria-hidden="true">
       <span class="petal" style="left:6%;width:13px;height:13px;animation-duration:19s;animation-delay:-4s"></span>
-      <span class="petal" style="left:18%;width:9px;height:9px;animation-duration:24s;animation-delay:-13s;filter:blur(.6px)"></span>
       <span class="petal" style="left:38%;width:15px;height:15px;animation-duration:21s;animation-delay:-9s"></span>
-      <span class="petal" style="left:57%;width:10px;height:10px;animation-duration:26s;animation-delay:-17s;filter:blur(.8px)"></span>
       <span class="petal" style="left:73%;width:12px;height:12px;animation-duration:18s;animation-delay:-2s"></span>
-      <span class="petal" style="left:86%;width:9px;height:9px;animation-duration:23s;animation-delay:-11s;filter:blur(.5px)"></span>
       <span class="petal" style="left:94%;width:14px;height:14px;animation-duration:20s;animation-delay:-7s"></span>
     </div>
 
@@ -490,9 +488,9 @@
       <svg class="toggle-icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
     </div>
 
-    <main class="stage">
+    <main class="stage" id="main-content" tabindex="-1">
       <section class="intro-head">
-        <p class="eyebrow rise">SHISEIOKO</p>
+        <p class="eyebrow rise" lang="en">SHISEIOKO</p>
         <h1 class="name rise rise-1">桜非存</h1>
         <p class="handle rise rise-2">@ShiseiOko</p>
         <p class="tagline rise rise-3">进入混沌时代</p>
@@ -623,13 +621,14 @@
       .chronicle {
         position: relative; z-index: 2;
         max-width: 1280px; margin: 0 auto;
-        padding: clamp(64px, 9vw, 112px) clamp(28px, 5vw, 72px) clamp(32px, 5vw, 56px);
+        padding: clamp(48px, 7vw, 80px) clamp(28px, 5vw, 72px) clamp(32px, 5vw, 56px);
       }
       .chronicle-inner { max-width: 700px; margin: 0 auto; }
+      :root[data-theme='dark'] .chronicle-title, :root[data-theme='dark'] .entry-role { color: #f4f1ea; }
       .chronicle-head { margin-bottom: clamp(36px, 5vw, 54px); }
       .chronicle-title {
         margin: 0; font-family: var(--mincho); font-weight: 500;
-        font-size: clamp(42px, 5.4vw, 58px); line-height: 1.1; letter-spacing: 0.14em;
+        font-size: clamp(32px, 4vw, 44px); line-height: 1.2; color: #1f1e1c; letter-spacing: 0.14em;
       }
       .chronicle-head .eyebrow {
         font-family: var(--garamond); font-weight: 500; font-size: 15px;
@@ -647,13 +646,8 @@
       }
       /* Instrument ticks along the rail: minor every 28px, and every fifth
          longer and vermilion — the damped dial's 逢5加长加亮, in washi ink. */
-      .timeline::after {
-        content: ''; position: absolute; left: 13px; top: 16px; bottom: 16px; width: 9px;
-        background:
-          repeating-linear-gradient(180deg, var(--tick-major) 0 1px, transparent 1px 140px) 0 0 / 9px 140px repeat-y,
-          repeating-linear-gradient(180deg, var(--tick) 0 1px, transparent 1px 28px) 0 0 / 5px 28px repeat-y;
-      }
-      .entry { position: relative; padding: 26px 0 26px 58px; }
+      .timeline::after { content: none; }
+      .entry { position: relative; padding: 20px 0 20px 44px; }
       .entry-dot {
         position: absolute; left: 0; top: 33px; width: 27px; height: 27px;
         display: grid; place-items: center;
@@ -685,7 +679,7 @@
       .entry-line { margin: 5px 0 0; display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
       .entry-role {
         margin: 0; font-family: var(--garamond); font-weight: 500;
-        font-size: clamp(29px, 3.2vw, 34px); line-height: 1.12; letter-spacing: 0.01em;
+        font-size: clamp(22px, 2.4vw, 26px); line-height: 1.35; color: #1f1e1c; letter-spacing: 0.01em;
       }
       .entry-org {
         margin: 0; font-family: var(--garamond); font-style: italic; font-weight: 500;
@@ -716,7 +710,7 @@
     <section class="chronicle" aria-label="光辉的使用经历">
       <div class="chronicle-inner">
         <header class="chronicle-head">
-          <p class="eyebrow">CHRONICLE</p>
+          <p class="eyebrow" lang="en">CHRONICLE</p>
           <h2 class="chronicle-title">年表</h2>
           <p class="chronicle-sub">光辉的使用经历</p>
         </header>
@@ -734,7 +728,7 @@
                 <ellipse cx="60" cy="69" rx="9.5" ry="6.5" fill="#f2dec2" />
               </svg>
             </span>
-            <p class="entry-period">2026年11月 - 至今 · 1个月</p>
+            <p class="entry-period"><time datetime="2026-11">2026年11月</time> - 至今 · 1个月</p>
             <div class="entry-line">
               <h3 class="entry-role">User</h3>
               <p class="entry-org">Muse</p>
@@ -742,7 +736,7 @@
           </li>
           <li class="entry">
             <span class="entry-dot" aria-hidden="true"></span>
-            <p class="entry-period">2024年4月 - 至今 · 2年8个月</p>
+            <p class="entry-period"><time datetime="2024-04">2024年4月</time> - 至今 · 2年8个月</p>
             <div class="entry-line">
               <h3 class="entry-role">Being banned</h3>
               <p class="entry-org">Anthropic</p>
@@ -750,7 +744,7 @@
           </li>
           <li class="entry">
             <span class="entry-dot" aria-hidden="true"></span>
-            <p class="entry-period">2024年2月 - 至今 · 2年10个月</p>
+            <p class="entry-period"><time datetime="2024-02">2024年2月</time> - 至今 · 2年10个月</p>
             <div class="entry-line">
               <h3 class="entry-role">Subscriber</h3>
               <p class="entry-org">Google Gemini</p>
@@ -758,7 +752,7 @@
           </li>
           <li class="entry">
             <span class="entry-dot" aria-hidden="true"></span>
-            <p class="entry-period">2023年1月 - 至今 · 3年11个月</p>
+            <p class="entry-period"><time datetime="2023-01">2023年1月</time> - 至今 · 3年11个月</p>
             <div class="entry-line">
               <h3 class="entry-role">Subscriber</h3>
               <p class="entry-org">ChatGPT</p>
@@ -766,7 +760,7 @@
           </li>
           <li class="entry">
             <span class="entry-dot" aria-hidden="true"></span>
-            <p class="entry-period">2023年1月 - 至今 · 3年11个月</p>
+            <p class="entry-period"><time datetime="2023-01">2023年1月</time> - 至今 · 3年11个月</p>
             <div class="entry-line">
               <h3 class="entry-role">User</h3>
               <p class="entry-org">X</p>

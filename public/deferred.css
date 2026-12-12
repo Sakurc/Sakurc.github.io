@@ -2,7 +2,7 @@
          breathing, blinking, ear twitches, an occasional head tilt; click for
          a happy jump and a burst of sakura. Transform/opacity only, no CLS. */
       .alpaca {
-        position: absolute; z-index: 3; left: 14px; top: -36px; width: 104px;
+        position: absolute; z-index: 3; left: 18px; top: -25px; width: 72px; opacity: 0.92;
         padding: 0; border: 0; background: none; cursor: pointer;
         -webkit-tap-highlight-color: transparent;
         transform-origin: 50% 94%;
@@ -11,7 +11,7 @@
         filter: drop-shadow(0 10px 14px rgb(43 38 32 / 0.18));
       }
       .alpaca:hover { scale: 1.05; }
-      .alpaca:focus-visible { outline: 2px solid #3291ff; outline-offset: 4px; border-radius: 28px; }
+      .alpaca:focus-visible { outline: 2px solid var(--shu); outline-offset: 4px; border-radius: 28px; }
       :root[data-theme='dark'] .alpaca {
         filter: drop-shadow(0 0 16px rgb(233 183 196 / 0.38)) drop-shadow(0 10px 14px rgb(0 0 0 / 0.45));
       }
@@ -153,3 +153,5 @@
         45% { transform: translateX(11px) scaleX(1.26); }
         100% { transform: translateX(0) scaleX(1); }
       }
+
+      @media (max-width: 959px) { .alpaca { width: 56px; top: -20px; left: 12px; } }
